@@ -1,0 +1,33 @@
+# Where the PL011 console is called depends on the QEMU: ttyAMA1 on some (the
+# kernel's own qemu_defconfig and embedded sm8150 DTS assume ttyAMA0), ttyAMA0
+# on others. Name both: a console= that does not exist is ignored, and if the
+# wrong one were the only one the kernel would never attach an initial console
+# and userspace would never get a tty ("unable to open an initial console").
+CONFIG_CMDLINE="console=ttyAMA0 console=ttyAMA1 debug mem=892M lpj=89124080 rdinit=/sbin/init"
+
+# Networking: qemu_defconfig has none, so "ip" and dropbear fail ("socket:
+# Function not implemented"), and options that need CONFIG_NET are dropped
+# silently.
+CONFIG_NET=y
+CONFIG_UNIX=y
+CONFIG_PACKET=y
+CONFIG_INET=y
+CONFIG_NETDEVICES=y
+CONFIG_VIRTIO_NET=y
+
+# Enable the common clock framework so the DT "apb-pclk" fixed-clock node --
+# which QEMU's virt machine emits as the PL011's "apb_pclk"/"uartclk" supplier
+# (clocks = <&apb-pclk>), exactly like the arm64 virt machine does -- actually
+# gets a driver (of_fixed_clk_setup) that binds it and registers the clock.
+#
+# Without COMMON_CLK there is no fixed-rate clock driver, so that platform
+# device sits permanently unbound (DL_DEV_NO_DRIVER). fw_devlink then blocks
+# the PL011 (its clock consumer) from probing until driver_deferred_probe_timeout
+# expires -- a fixed ~10s stall during which the console never comes up and all
+# of init/rcS runs with stdio redirected to /dev/null (hence no boot messages).
+# The interrupt-controller supplier link does NOT cause this: irq_domain
+# creation marks that fwnode FWNODE_FLAG_INITIALIZED, which fw_devlink honours.
+#
+# With COMMON_CLK the fixed-clock binds at ~1.5s and the PL011 probes right
+# after (~2.7s) instead of at ~12.7s.
+CONFIG_COMMON_CLK=y
