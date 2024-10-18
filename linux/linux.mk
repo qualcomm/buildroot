@@ -167,6 +167,40 @@ LINUX_MAKE_FLAGS = \
 	REGENERATE_PARSERS=1 \
 	DEPMOD=true
 
+ifeq ($(BR2_TOOLCHAIN_EXTERNAL_CLANG),y)
+LINUX_MAKE_FLAGS += LLVM=1
+endif
+
+ifeq ($(BR2_hexagon),y)
+# LLD automatically detects target from object files, no emulation flag needed
+#
+# CC is also forced to the hexagon-prefixed clang: with LLVM=1 alone, the
+# kernel derives CC as plain "clang" and relies on --target=/--prefix= flags
+# (added via KBUILD_CPPFLAGS) to redirect it to the cross toolchain. That
+# works for normal compiles, but arch/hexagon/Makefile probes
+# "$(CC) $(KBUILD_CFLAGS) -print-libgcc-file-name" without KBUILD_CPPFLAGS,
+# so plain "clang" resolves to the host's own clang/libgcc instead of the
+# hexagon one. Pointing CC directly at the cross clang sidesteps that.
+#
+# AR/NM/OBJCOPY/OBJDUMP/READELF/STRIP need the same treatment: LLVM=1 alone
+# defaults those to the unprefixed llvm-* names, which aren't on PATH here
+# (only the hexagon-unknown-linux-musl-* wrappers are installed to
+# $(HOST_DIR)/bin -- see toolchain/toolchain-external/pkg-toolchain-external.mk).
+# The wrappers are thin symlinks straight through to the real llvm-* tools
+# (e.g. hexagon-unknown-linux-musl-ar -> .../llvm-ar), so this is a rename,
+# not a behavior change.
+LINUX_MAKE_FLAGS += \
+       LD='hexagon-unknown-linux-musl-ld.lld' \
+       CC='hexagon-unknown-linux-musl-clang' \
+       AR='hexagon-unknown-linux-musl-ar' \
+       NM='hexagon-unknown-linux-musl-nm' \
+       OBJCOPY='hexagon-unknown-linux-musl-objcopy' \
+       OBJDUMP='hexagon-unknown-linux-musl-objdump' \
+       READELF='hexagon-unknown-linux-musl-readelf' \
+       STRIP='hexagon-unknown-linux-musl-strip'
+endif
+
+
 ifeq ($(BR2_REPRODUCIBLE),y)
 LINUX_MAKE_ENV += \
 	KBUILD_BUILD_VERSION=1 \
@@ -181,7 +215,9 @@ endif
 # abusing those aliases for system call entry points, in order to
 # sanitize the arguments passed from user space in registers.
 # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=82435
-ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_8),y)
+ifeq ($(BR2_TOOLCHAIN_EXTERNAL_CLANG),y)
+# Clang doesn't recognize this gcc-specific warning flag.
+else ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_8),y)
 LINUX_CFLAGS += -Wno-attribute-alias
 endif
 
