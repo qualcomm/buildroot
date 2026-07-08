@@ -1,9 +1,21 @@
+# Do NOT embed the buildroot rootfs into the kernel. The rootfs now lives on
+# a persistent virtio-blk disk (/dev/vda, ext2), mounted directly as root via
+# root=/dev/vda below -- no initrd needed. Keep CONFIG_INITRAMFS_SOURCE empty
+# so no rootfs is baked into vmlinux (BR2_TARGET_ROOTFS_INITRAMFS, which used
+# to set this, is no longer selected -- this guards against the base
+# defconfig ever reintroducing it).
+CONFIG_INITRAMFS_SOURCE=""
+
 # Where the PL011 console is called depends on the QEMU: ttyAMA1 on some (the
 # kernel's own qemu_defconfig and embedded sm8150 DTS assume ttyAMA0), ttyAMA0
 # on others. Name both: a console= that does not exist is ignored, and if the
 # wrong one were the only one the kernel would never attach an initial console
 # and userspace would never get a tty ("unable to open an initial console").
-CONFIG_CMDLINE="console=ttyAMA0 console=ttyAMA1 debug mem=892M lpj=89124080 rdinit=/sbin/init"
+#
+# root=/dev/vda mounts the persistent virtio-blk ext2 disk directly as root;
+# rootwait blocks boot until the virtio-blk driver probes the device instead
+# of panicking with "VFS: Unable to mount root fs".
+CONFIG_CMDLINE="console=ttyAMA0 console=ttyAMA1 debug mem=892M lpj=89124080 root=/dev/vda rw rootwait"
 
 # Networking: qemu_defconfig has none, so "ip" and dropbear fail ("socket:
 # Function not implemented"), and options that need CONFIG_NET are dropped
