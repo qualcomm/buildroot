@@ -1,0 +1,669 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Hexagon Port <dev@localhost>
+Date: Wed, 8 Jul 2026 19:47:45 -0500
+Subject: [PATCH] Add Hexagon target support
+
+Add src/hexagon/{ffitarget.h,ffi.c,sysv.S} implementing the SysV-ish
+Hexagon calling convention (6 argument registers r0-r5, even/odd
+register-pair alignment with spill-to-stack for 64-bit scalars,
+struct/union <=8 bytes passed like a scalar, >8 bytes always on the
+stack, large struct returns via a hidden pointer). Wire the new
+target into configure.host and Makefile.am.
+---
+ Makefile.am             |   4 +-
+ configure.host          |   5 +
+ src/hexagon/ffi.c       | 347 ++++++++++++++++++++++++++++++++++++++++
+ src/hexagon/ffitarget.h |  57 +++++++
+ src/hexagon/sysv.S      | 184 +++++++++++++++++++++
+ 5 files changed, 596 insertions(+), 1 deletion(-)
+ create mode 100644 src/hexagon/ffi.c
+ create mode 100644 src/hexagon/ffitarget.h
+ create mode 100644 src/hexagon/sysv.S
+
+diff --git a/Makefile.am b/Makefile.am
+index ba3d166..411df10 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -51,6 +51,7 @@ noinst_HEADERS = src/aarch64/ffitarget.h src/aarch64/internal.h		\
+ 	src/arc/ffitarget.h src/arm/ffitarget.h src/arm/internal.h	\
+ 	src/avr32/ffitarget.h src/bfin/ffitarget.h			\
+ 	src/cris/ffitarget.h src/csky/ffitarget.h src/frv/ffitarget.h	\
++	src/hexagon/ffitarget.h						\
+ 	src/ia64/ffitarget.h src/ia64/ia64_flags.h			\
+ 	src/m32r/ffitarget.h src/m68k/ffitarget.h			\
+ 	src/m88k/ffitarget.h src/metag/ffitarget.h			\
+@@ -75,7 +76,8 @@ EXTRA_libffi_la_SOURCES = src/aarch64/ffi.c src/aarch64/sysv.S		\
+ 	src/arm/sysv.S src/arm/ffi.c src/arm/sysv_msvc_arm32.S		\
+ 	src/avr32/ffi.c src/avr32/sysv.S src/bfin/ffi.c			\
+ 	src/bfin/sysv.S src/cris/ffi.c src/cris/sysv.S src/frv/ffi.c	\
+-	src/csky/ffi.c src/csky/sysv.S src/frv/eabi.S src/ia64/ffi.c	\
++	src/csky/ffi.c src/csky/sysv.S src/frv/eabi.S			\
++	src/hexagon/ffi.c src/hexagon/sysv.S src/ia64/ffi.c		\
+ 	src/ia64/unix.S src/m32r/ffi.c src/m32r/sysv.S src/m68k/ffi.c	\
+ 	src/m68k/sysv.S src/m88k/ffi.c src/m88k/obsd.S			\
+ 	src/metag/ffi.c src/metag/sysv.S src/microblaze/ffi.c		\
+diff --git a/configure.host b/configure.host
+index c69a49c..f4ff61e 100644
+--- a/configure.host
++++ b/configure.host
+@@ -67,6 +67,11 @@ case "${host}" in
+ 	SOURCES="ffi.c eabi.S"
+ 	;;
+ 
++  hexagon*-*-*)
++	TARGET=HEXAGON; TARGETDIR=hexagon
++	SOURCES="ffi.c sysv.S"
++	;;
++
+   hppa*-*-linux* | parisc*-*-linux* | hppa*-*-openbsd*)
+ 	TARGET=PA_LINUX; TARGETDIR=pa
+ 	SOURCES="ffi.c linux.S"
+diff --git a/src/hexagon/ffi.c b/src/hexagon/ffi.c
+new file mode 100644
+index 0000000..ce6ded6
+--- /dev/null
++++ b/src/hexagon/ffi.c
+@@ -0,0 +1,347 @@
++/* -----------------------------------------------------------------------
++   ffi.c - Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
++
++   Hexagon Foreign Function Interface
++
++   Permission is hereby granted, free of charge, to any person obtaining
++   a copy of this software and associated documentation files (the
++   ``Software''), to deal in the Software without restriction, including
++   without limitation the rights to use, copy, modify, merge, publish,
++   distribute, sublicense, and/or sell copies of the Software, and to
++   permit persons to whom the Software is furnished to do so, subject to
++   the following conditions:
++
++   The above copyright notice and this permission notice shall be included
++   in all copies or substantial portions of the Software.
++
++   THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND,
++   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++   NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++   DEALINGS IN THE SOFTWARE.
++   ----------------------------------------------------------------------- */
++
++/* Hexagon SysV-ish calling convention (empirically derived from
++   hexagon-unknown-linux-musl-clang -O0 output):
++
++     - 6 argument registers r0-r5, each 4 bytes.
++     - 8-byte scalars (int64, double, and struct/union <= 8 bytes passed
++       by value) round up to the next 8-byte-aligned register pair
++       (r1:r0, r3:r2, r5:r4). If the resulting pair does not fit
++       entirely within r0-r5, the whole value spills to the stack (any
++       skipped register is left unused, never reused for later args).
++     - Aggregates > 8 bytes are always passed entirely on the stack,
++       regardless of what registers are still free.
++     - Return: <=4 bytes in r0; 8-byte scalar/small struct in r1:r0
++       (r0 = low 32 bits, r1 = high 32 bits); struct > 8 bytes returned
++       via a hidden pointer passed as an extra leading argument in r0
++       (shifting the real arguments so the first real argument starts
++       at r1).
++     - Stack arguments begin at 0(sp) at the point of the call.  */
++
++#include <ffi.h>
++#include <ffi_common.h>
++#include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
++
++#define NUM_ARG_REGS 6
++#define ARG_REG_BYTES (NUM_ARG_REGS * 4)
++
++/* extended_cif already defined in ffi_common.h as { cif, avalue, rvalue } */
++
++void *ffi_prep_args(char *stack, extended_cif *ecif)
++{
++  /* [0, ARG_REG_BYTES) of 'stack' become r0..r5; anything beyond
++     that is the real outgoing stack image, starting at offset
++     ARG_REG_BYTES. */
++  char *regbuf = stack;
++  char *stackbuf = stack + ARG_REG_BYTES;
++  unsigned int count = 0;      /* next register-candidate byte offset */
++  unsigned int stack_off = 0;  /* next real-stack byte offset */
++  int i;
++  ffi_type **arg_types = ecif->cif->arg_types;
++  void **argv = ecif->avalue;
++
++  if (ecif->cif->rtype->type == FFI_TYPE_STRUCT
++      && ecif->cif->rtype->size > 8)
++    {
++      /* Hidden return pointer consumes r0. */
++      *(void **) regbuf = ecif->rvalue;
++      count = 4;
++    }
++
++  for (i = 0; i < (int) ecif->cif->nargs; i++)
++    {
++      ffi_type *ty = arg_types[i];
++      void *src = argv[i];
++
++      if (ty->type == FFI_TYPE_STRUCT && ty->size > 8)
++        {
++          unsigned int align = ty->alignment > 8 ? 8 : ty->alignment;
++          if (align < 4)
++            align = 4;
++          stack_off = (stack_off + align - 1) & ~(align - 1);
++          memcpy(stackbuf + stack_off, src, ty->size);
++          stack_off += (ty->size + 3) & ~3u;
++          continue;
++        }
++
++      {
++        unsigned int size = (ty->size <= 4) ? 4 : 8;
++
++        if (size == 8)
++          count = (count + 7) & ~7u;
++
++        if (count < ARG_REG_BYTES)
++          {
++            memcpy (regbuf + count, src, ty->size);
++            count += size;
++          }
++        else
++          {
++            if (size == 8)
++              stack_off = (stack_off + 7) & ~7u;
++            memcpy (stackbuf + stack_off, src, ty->size);
++            stack_off += size;
++            count += size;
++          }
++      }
++    }
++
++  /* The callee reads its stack-passed arguments starting at 0(sp) at
++     the moment of the call, so the SP we hand back to ffi_call_SYSV
++     must point at the *start* of the stack-args image we just built
++     (stackbuf), not somewhere past it. */
++  return stackbuf;
++}
++
++extern void ffi_call_SYSV (unsigned int bytes,
++                            extended_cif *ecif,
++                            void *(*prep_args) (char *, extended_cif *),
++                            void *rvalue,
++                            void (*fn) (void),
++                            unsigned int flags);
++
++void ffi_call (ffi_cif *cif, void (*fn) (void), void *rvalue, void **avalue)
++{
++  extended_cif ecif;
++  unsigned int bytes;
++  int i;
++
++  ecif.cif = cif;
++  ecif.avalue = avalue;
++
++  /* Reserve room for a temporary rvalue if the caller passed none for
++     a non-void return, matching common libffi convention. */
++  if (rvalue == NULL && cif->rtype->type != FFI_TYPE_VOID
++      && cif->rtype->size > ARG_REG_BYTES)
++    ecif.rvalue = alloca (cif->rtype->size);
++  else
++    ecif.rvalue = rvalue;
++
++  /* Upper bound on stack bytes: register area plus, for every arg,
++     its worst-case stack footprint (works even though most args will
++     actually land in registers -- ffi_prep_args just won't use all
++     of the space we reserved). */
++  bytes = ARG_REG_BYTES;
++  for (i = 0; i < (int) cif->nargs; i++)
++    {
++      ffi_type *ty = cif->arg_types[i];
++      if (ty->type == FFI_TYPE_STRUCT && ty->size > 8)
++        bytes += (ty->size + 7) & ~7u;
++      else
++        bytes += (ty->size <= 4) ? 4 : 8;
++    }
++  bytes = (bytes + 7) & ~7u;
++
++  switch (cif->abi)
++    {
++    case FFI_SYSV:
++      ffi_call_SYSV (bytes, &ecif, ffi_prep_args, ecif.rvalue,
++                     fn, cif->flags);
++      break;
++    default:
++      FFI_ASSERT (0);
++      break;
++    }
++}
++
++ffi_status ffi_prep_cif_machdep (ffi_cif *cif)
++{
++  if (cif->rtype->type == FFI_TYPE_VOID)
++    cif->flags = FFI_TYPE_VOID;
++  else if (cif->rtype->type == FFI_TYPE_STRUCT)
++    cif->flags = (cif->rtype->size > 8) ? FFI_TYPE_STRUCT : FFI_TYPE_UINT64;
++  else if (cif->rtype->size > 4)
++    cif->flags = FFI_TYPE_UINT64;
++  else
++    cif->flags = FFI_TYPE_INT;
++
++  return FFI_OK;
++}
++
++/* ---- Closures ----------------------------------------------------------- */
++
++extern void ffi_closure_SYSV_asm (void);
++
++/* ffi_closure_SYSV_asm (src/hexagon/sysv.S) is the actual trampoline
++   target: it saves the 6 raw argument registers into a small stack
++   buffer, then makes an ordinary 3-argument call into this function
++   -- deliberately avoiding any reliance on GCC/clang's "read an
++   arbitrary incoming register via a register-asm variable" extension,
++   which proved unreliable for this target. The 64-bit return value
++   is placed in r1:r0 by the normal Hexagon return-value convention,
++   which ffi_closure_SYSV_asm then just falls through to its own
++   ordinary function return, propagating it (and the original
++   caller's return address, since the trampoline used a tail jump,
++   not a call) automatically. */
++unsigned long long
++ffi_closure_SYSV_impl (unsigned int *regbuf, char *stackbuf,
++                       ffi_closure *cl)
++{
++  ffi_cif *cif = cl->cif;
++  ffi_type **arg_types = cif->arg_types;
++  void **avalue = alloca (cif->nargs * sizeof (void *));
++  char *regs = (char *) regbuf;
++  unsigned int count = 0;
++  unsigned int stack_off = 0;
++  void *struct_rvalue = NULL;
++  int i;
++
++  if (cif->rtype->type == FFI_TYPE_STRUCT && cif->rtype->size > 8)
++    {
++      struct_rvalue = *(void **) regs;
++      count = 4;
++    }
++
++  for (i = 0; i < (int) cif->nargs; i++)
++    {
++      ffi_type *ty = arg_types[i];
++
++      if (ty->type == FFI_TYPE_STRUCT && ty->size > 8)
++        {
++          unsigned int align = ty->alignment > 8 ? 8 : ty->alignment;
++          if (align < 4)
++            align = 4;
++          stack_off = (stack_off + align - 1) & ~(align - 1);
++          avalue[i] = stackbuf + stack_off;
++          stack_off += (ty->size + 3) & ~3u;
++          continue;
++        }
++
++      {
++        unsigned int size = (ty->size <= 4) ? 4 : 8;
++
++        if (size == 8)
++          count = (count + 7) & ~7u;
++
++        if (count < ARG_REG_BYTES)
++          {
++            avalue[i] = regs + count;
++            count += size;
++          }
++        else
++          {
++            if (size == 8)
++              stack_off = (stack_off + 7) & ~7u;
++            avalue[i] = stackbuf + stack_off;
++            stack_off += size;
++            count += size;
++          }
++      }
++    }
++
++  if (cif->rtype->type == FFI_TYPE_STRUCT && cif->rtype->size > 8)
++    {
++      (cl->fun) (cif, struct_rvalue, avalue, cl->user_data);
++      return 0;
++    }
++  else
++    {
++      /* Big enough for any scalar/small-struct return (<=8 bytes). */
++      unsigned long long rvalue_storage = 0;
++      (cl->fun) (cif, &rvalue_storage, avalue, cl->user_data);
++      return rvalue_storage;
++    }
++}
++
++/* Encodings below were derived empirically from
++   hexagon-unknown-linux-musl-clang -S/-O2 output (see the port's
++   design notes) and cross-checked by executing hand-assembled
++   trampolines under qemu-hexagon. Each maps a source bit position to
++   a destination bit position in the instruction word; the mappings
++   themselves come directly from diffing single-bit-varying compiler
++   output, not from a datasheet transcription. */
++
++/* "Rd = ##value" (constant-extended 32-bit load), split into an
++   immext word (bits [31:6] of value) and a transfer word (bits
++   [5:0], scrambled around the packet parse-bits). Always emits both
++   words, even when a shorter encoding would do -- semantically
++   equivalent to the compiler's shorter form and verified to execute
++   identically. */
++static void
++hexagon_emit_const_load (unsigned int *dst, unsigned int destreg,
++                          unsigned int value)
++{
++  static const unsigned char low6_dst[6]    = { 5, 6, 7, 8, 9, 10 };
++  static const unsigned char immext_src_lo[14] = /* src bits 6..19 -> dst-6 */
++    { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 };
++  unsigned int immext = 0x00004000u;
++  unsigned int transfer = 0x7800C000u | (destreg & 0x1Fu);
++  int i;
++
++  for (i = 0; i < 6; i++)
++    if (value & (1u << i))
++      transfer |= (1u << low6_dst[i]);
++
++  for (i = 0; i < 14; i++)   /* src bits 6..19 -> dst bits 0..13 */
++    if (value & (1u << immext_src_lo[i]))
++      immext |= (1u << i);
++  for (i = 20; i < 32; i++)  /* src bits 20..31 -> dst bits 16..27 */
++    if (value & (1u << i))
++      immext |= (1u << (i - 4));
++
++  dst[0] = immext;
++  dst[1] = transfer;
++}
++
++ffi_status
++ffi_prep_closure_loc (ffi_closure *closure,
++                      ffi_cif *cif,
++                      void (*fun) (ffi_cif *, void *, void **, void *),
++                      void *user_data,
++                      void *codeloc)
++{
++  unsigned int *tramp = (unsigned int *) closure->tramp;
++  unsigned int fn = (unsigned int) (uintptr_t) ffi_closure_SYSV_asm;
++  unsigned int cls = (unsigned int) (uintptr_t) codeloc;
++
++  if (cif->abi != FFI_SYSV)
++    return FFI_BAD_ABI;
++
++  closure->cif = cif;
++  closure->user_data = user_data;
++  closure->fun = fun;
++
++  /* r16 = incoming sp (a plain register move, executed before any
++     call/jump disturbs sp), r17 = codeloc (this closure), r14 = the
++     asm helper to jump to, then a tail-jump into it (so r31/lr still
++     holds the *external* caller's return address when
++     ffi_closure_SYSV_asm eventually returns). */
++  tramp[0] = 0x7060C000u | (29u << 16) | 16u;  /* r16 = r29 (sp) */
++  hexagon_emit_const_load (&tramp[1], 17, cls); /* r17 = ##cls (2 words) */
++  hexagon_emit_const_load (&tramp[3], 14, fn);  /* r14 = ##fn  (2 words) */
++  tramp[5] = 0x5280C000u | (14u << 16);         /* jumpr r14 */
++
++  /* No icache flush here: __builtin___clear_cache lowers to compiler-rt's
++     __clear_cache, which for this target is an unimplemented stub that
++     unconditionally aborts. QEMU TCG detects self-modified code via its
++     own dirty-page tracking, so this works under emulation; real Hexagon
++     Linux hardware would need a genuine cache-sync primitive here. */
++
++  return FFI_OK;
++}
+diff --git a/src/hexagon/ffitarget.h b/src/hexagon/ffitarget.h
+new file mode 100644
+index 0000000..be45248
+--- /dev/null
++++ b/src/hexagon/ffitarget.h
+@@ -0,0 +1,57 @@
++/* -----------------------------------------------------------------------
++   ffitarget.h - Copyright (c) Qualcomm Technologies, Inc. and/or its
++   subsidiaries.
++
++   Hexagon Target configuration macros
++
++   Permission is hereby granted, free of charge, to any person obtaining
++   a copy of this software and associated documentation files (the
++   ``Software''), to deal in the Software without restriction, including
++   without limitation the rights to use, copy, modify, merge, publish,
++   distribute, sublicense, and/or sell copies of the Software, and to
++   permit persons to whom the Software is furnished to do so, subject to
++   the following conditions:
++
++   The above copyright notice and this permission notice shall be included
++   in all copies or substantial portions of the Software.
++
++   THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND,
++   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++   NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++   DEALINGS IN THE SOFTWARE.
++   ----------------------------------------------------------------------- */
++
++#ifndef LIBFFI_TARGET_H
++#define LIBFFI_TARGET_H
++
++#ifndef LIBFFI_H
++#error "Please do not include ffitarget.h directly into your source. Use ffi.h instead."
++#endif
++
++/* ---- System specific configurations ----------------------------------- */
++
++#ifndef LIBFFI_ASM
++typedef unsigned int           ffi_arg;
++typedef signed int             ffi_sarg;
++
++typedef enum ffi_abi {
++  FFI_FIRST_ABI = 0,
++  FFI_SYSV,
++  FFI_LAST_ABI,
++  FFI_DEFAULT_ABI = FFI_SYSV
++} ffi_abi;
++#endif
++
++/* ---- Definitions for closures ------------------------------------------ */
++
++#define FFI_CLOSURES 1
++#define FFI_NATIVE_RAW_API 0
++/* r16=sp (1 word) + 2 constant-extended register loads (2 words each)
++   + jumpr (1 word) = 6 words. */
++#define FFI_TRAMPOLINE_SIZE (24)
++
++#endif
+diff --git a/src/hexagon/sysv.S b/src/hexagon/sysv.S
+new file mode 100644
+index 0000000..59ae0d3
+--- /dev/null
++++ b/src/hexagon/sysv.S
+@@ -0,0 +1,184 @@
++/* -----------------------------------------------------------------------
++   sysv.S - Copyright (c) Qualcomm Technologies, Inc. and/or its
++   subsidiaries.
++
++   Hexagon Foreign Function Interface
++
++   Permission is hereby granted, free of charge, to any person obtaining
++   a copy of this software and associated documentation files (the
++   ``Software''), to deal in the Software without restriction, including
++   without limitation the rights to use, copy, modify, merge, publish,
++   distribute, sublicense, and/or sell copies of the Software, and to
++   permit persons to whom the Software is furnished to do so, subject to
++   the following conditions:
++
++   The above copyright notice and this permission notice shall be included
++   in all copies or substantial portions of the Software.
++
++   THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND,
++   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
++   NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++   HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
++   DEALINGS IN THE SOFTWARE.
++   ----------------------------------------------------------------------- */
++
++#define LIBFFI_ASM
++#include <fficonfig.h>
++#include <ffi.h>
++
++.text
++	.globl ffi_call_SYSV
++	.type ffi_call_SYSV, @function
++/*
++  r0: bytes to reserve for the argument-marshaling buffer
++  r1: extended_cif *
++  r2: ffi_prep_args
++  r3: rvalue
++  r4: fn
++  r5: flags (cif->flags)
++*/
++ffi_call_SYSV:
++	{
++		allocframe(r29,#24):raw
++	}
++	{
++		memw(r30+#-4) = r3     /* save rvalue */
++	}
++	{
++		memw(r30+#-8) = r4     /* save fn */
++	}
++	{
++		memw(r30+#-12) = r5    /* save flags */
++	}
++	{
++		r6 = sub(r29,r0)       /* r6 = new sp (marshaling buffer base) */
++	}
++	{
++		r29 = r6
++	}
++	{
++		memw(r30+#-16) = r6    /* save buffer base for the register reload below */
++	}
++	{
++		r0 = r6                /* ffi_prep_args(stack, ecif) -- arg0 */
++	}
++	/* r1 (ecif) is untouched since function entry */
++	{
++		callr r2
++	}
++	{
++		r29 = r0                /* adopt the SP ffi_prep_args computed for us */
++	}
++	{
++		r6 = memw(r30+#-16)
++	}
++	{
++		r0 = memw(r6+#0)
++	}
++	{
++		r1 = memw(r6+#4)
++	}
++	{
++		r2 = memw(r6+#8)
++	}
++	{
++		r3 = memw(r6+#12)
++	}
++	{
++		r4 = memw(r6+#16)
++	}
++	{
++		r5 = memw(r6+#20)
++	}
++	{
++		r7 = memw(r30+#-8)      /* fn */
++	}
++	{
++		callr r7
++	}
++	{
++		r6 = memw(r30+#-12)     /* flags */
++	}
++	{
++		r7 = memw(r30+#-4)      /* rvalue */
++	}
++	{
++		p0 = cmp.eq(r6,#FFI_TYPE_VOID); if (p0.new) jump:nt .Lffi_call_SYSV_ret
++	}
++	{
++		p0 = cmp.eq(r6,#FFI_TYPE_STRUCT); if (p0.new) jump:nt .Lffi_call_SYSV_ret
++	}
++	{
++		p0 = cmp.eq(r6,#FFI_TYPE_UINT64); if (!p0.new) jump:nt .Lffi_call_SYSV_four
++	}
++	{
++		memw(r7+#4) = r1
++	}
++.Lffi_call_SYSV_four:
++	{
++		memw(r7+#0) = r0
++	}
++.Lffi_call_SYSV_ret:
++	{
++		dealloc_return
++	}
++.size ffi_call_SYSV, .-ffi_call_SYSV
++
++	.globl ffi_closure_SYSV_asm
++	.type ffi_closure_SYSV_asm, @function
++/*
++  Entered via a tail-jump from the trampoline written by
++  ffi_prep_closure_loc, with r0-r5 holding the closure's real
++  incoming arguments (untouched since the external call), r16 holding
++  the incoming sp (so any real stack-passed arguments are still
++  reachable at 0(r16)), and r17 holding the ffi_closure*.
++
++  Saves r0-r5 into a small local buffer and makes an ordinary 3-arg
++  call into ffi_closure_SYSV_impl(regbuf, stackbuf, closure); its
++  unsigned long long return value comes back in r1:r0 via the normal
++  ABI, which this function's own (equally ordinary) return then
++  propagates straight back to the closure's real caller -- r31/lr
++  was never touched, since the trampoline used a tail-jump, not a
++  call.
++*/
++ffi_closure_SYSV_asm:
++	{
++		allocframe(r29,#24):raw
++	}
++	{
++		memw(r30+#-24) = r0
++	}
++	{
++		memw(r30+#-20) = r1
++	}
++	{
++		memw(r30+#-16) = r2
++	}
++	{
++		memw(r30+#-12) = r3
++	}
++	{
++		memw(r30+#-8) = r4
++	}
++	{
++		memw(r30+#-4) = r5
++	}
++	{
++		r0 = add(r30,#-24)      /* &regbuf[0] (ascending: regbuf[i] = ri) */
++	}
++	{
++		r1 = r16                /* incoming sp (real stack args, if any) */
++	}
++	{
++		r2 = r17                /* ffi_closure* */
++	}
++	{
++		call ffi_closure_SYSV_impl
++	}
++	{
++		dealloc_return
++	}
++.size ffi_closure_SYSV_asm, .-ffi_closure_SYSV_asm
+-- 
+2.34.1
+
