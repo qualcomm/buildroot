@@ -62,6 +62,10 @@ BR2_PACKAGE_COREMARK=y
 # are unaffected. Requires CONFIG_HEXAGON_HVX=y in the kernel, which the
 # qemu_defconfig enables.
 BR2_PACKAGE_HVX_STRESS=y
+# musl's own conformance/regression test suite, cross-built and installed
+# to /usr/lib/libc-test/ for the user to run on-target. See
+# package/libc-test/Config.in.
+BR2_PACKAGE_LIBC_TEST=y
 BR2_TARGET_ROOTFS_TAR_GZIP=y
 # The full rootfs is no longer embedded into the kernel as an initramfs.
 # Instead it is written to a persistent ext2 disk image that QEMU exposes as
