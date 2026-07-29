@@ -1,6 +1,4 @@
-# From https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/19.1.5/SHA256SUMS:
-sha256 55b41922318f6331590ab7baa7f5dbdd99c109327a9c44a52c5e9878fab148c1  clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl.tar.zst
-sha256 7dd6137d3e6f1516f9b2cf252ef3ca6b5b5b1f24e27423c69d88c32d51d6b483  clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl_aarch64-linux-gnu.tar.zst
-sha256 91795d124c81d27c3829404627a2a06dab0a8683078ac898520d4a81e8853958  clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl_aarch64-windows-gnu.tar.zst
-sha256 f41736f98d6d1d6f03ce6e2b6a032dca9c8d7eba126ca21acce9df7b695c41b0  clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl_x86_64-linux-musl.tar.zst
-sha256 3cacc3cd0e5e531d91a9c70953d6793523c9b954e901a56d02c6b926cbca8690  clang+llvm-19.1.5-cross-hexagon-unknown-linux-musl_x86_64-windows-gnu.tar.zst
+# From https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/23.1.2/SHA256SUMS:
+sha256 a37d95a6c19232640d1bdc954728813502706c5e4e4f968986ebe4f157b6a432  clang+llvm-23.1.2-cross-hexagon-unknown-linux-musl.tar.zst
+sha256 029b57cfaab2b81d94842aa36d2d7bb0c505080f3d4c36683e7b5f865d2636d0  clang+llvm-23.1.2-cross-hexagon-unknown-linux-musl_aarch64-linux-gnu.tar.zst
+sha256 6c7b9c67c62babee87c0a96754bb32e8a09e2d021293d6c07c42fdbe12493ac7  clang+llvm-23.1.2-cross-hexagon-unknown-linux-musl_x86_64-linux-gnu.tar.zst
