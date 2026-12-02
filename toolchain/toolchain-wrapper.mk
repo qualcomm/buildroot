@@ -88,7 +88,12 @@ endif
 # when DT_TEXREL is used, so we capture the problem earlier.
 #
 # See also: https://www.openwall.com/lists/musl/2020/09/25/4
-ifeq ($(BR2_TOOLCHAIN_USES_MUSL):$(BR2_STATIC_LIBS),y:)
+#
+# The wrapper adds the option to every invocation, including compile-only
+# ones, where clang diagnoses it as an unused linker argument. That is an
+# error with -Werror, which makes the configure-time "-fPIC"-style flag
+# checks (e.g. in the llvm CMake build) fail. So don't do it for clang.
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL):$(BR2_STATIC_LIBS):$(BR2_TOOLCHAIN_USES_CLANG),y::)
 TOOLCHAIN_WRAPPER_ARGS += -DBR2_ZTEXT
 endif
 
