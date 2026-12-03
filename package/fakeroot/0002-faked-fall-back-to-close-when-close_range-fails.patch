@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Brian Cain <brian.cain@oss.qualcomm.com>
+Date: Thu, 3 Dec 2026 10:30:00 -0800
+Subject: [PATCH] faked: fall back to close() when close_range() fails
+
+When faked daemonizes it closes its inherited file descriptors with
+close_range(), and only falls back to a close() loop if errno is ENOSYS.
+
+A container runtime whose seccomp filter does not know close_range()
+(old libseccomp) makes the syscall fail with EPERM instead. The fallback
+is then skipped and the daemon keeps its stdout open. The fakeroot script
+reads the "key:pid" line that faked prints through a command substitution
+and waits for EOF, so it blocks forever: any fakeroot invocation hangs.
+
+Fall back to the close() loop on any close_range() failure.
+
+Signed-off-by: Brian Cain <brian.cain@oss.qualcomm.com>
+---
+ faked.c | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/faked.c b/faked.c
+--- a/faked.c
++++ b/faked.c
+@@ -1552,17 +1552,25 @@
+     if ((pid=fork()) == 0){
+       int fl;
+       int num_fds = getdtablesize();
++#ifdef HAVE_CLOSE_RANGE
++      int closed;
++#endif
+ 
+       fflush(stdout);
+ 
+ #ifdef HAVE_CLOSE_RANGE
+ # ifdef FAKEROOT_FAKENET
+-      close_range(0, sd-1, 0);
+-      close_range(sd+1, num_fds, 0);
++      closed = close_range(0, sd-1, 0) == 0 &&
++               close_range(sd+1, num_fds, 0) == 0;
+ # else /* !FAKEROOT_FAKENET */
+-      close_range(0, num_fds, 0);
++      closed = close_range(0, num_fds, 0) == 0;
+ # endif
+-      if (errno == ENOSYS) {
++      /* Fall back to close() on any failure, not only ENOSYS: a seccomp
++       * filter that does not know close_range() (old libseccomp in a
++       * container runtime) makes it fail with EPERM. Skipping the fallback
++       * then leaves stdout open, and whoever reads the "key:pid" line from
++       * it (the fakeroot script) waits for EOF forever. */
++      if (!closed) {
+ #endif /* HAVE_CLOSE_RANGE */
+ 
+       /* This is the child closing its file descriptors. */
+-- 
+2.43.0
