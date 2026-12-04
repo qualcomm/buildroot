@@ -11,11 +11,15 @@ if [ "${BR_CARGO_MANIFEST_PATH}" ]; then
 fi
 
 manifest=Cargo.toml
-while getopts "n:o:m:" OPT; do
+sync=()
+append=
+while getopts "n:o:m:s:a" OPT; do
     case "${OPT}" in
     o)  output="${OPTARG}";;
     n)  base_name="${OPTARG}";;
     m)  manifest="${OPTARG}";;
+    s)  sync+=( --sync "${OPTARG}" );;
+    a)  append=1;;
     :)  error "option '%s' expects a mandatory argument\n" "${OPTARG}";;
     \?) error "unknown option '%s'\n" "${OPTARG}";;
     esac
@@ -34,11 +38,28 @@ pushd "${base_name}" > /dev/null
 # Create the local .cargo/config.toml with vendor info
 mkdir -p .cargo/
 mkdir -p "${CARGO_HOME}"
+if [ -z "${append}" ]; then
+    # Vendoring must not see the project's config (see below).
+    rm -f .cargo/config.toml
+fi
 flock "${CARGO_HOME}"/.br-lock \
 cargo vendor \
     --manifest-path "${manifest}" \
-    --locked VENDOR \
-    > .cargo/config.toml
+    --locked \
+    "${sync[@]}" \
+    VENDOR \
+    > .cargo/config.toml.vendor
+
+# By default the project's own .cargo/config.toml, if any, is replaced by the
+# vendoring configuration. With -a it is kept, and the vendoring configuration
+# is appended to it (for projects that rely on it, e.g. for rustflags).
+if [ -n "${append}" ] && [ -f .cargo/config.toml ]; then
+    printf '\n' >> .cargo/config.toml
+    cat .cargo/config.toml.vendor >> .cargo/config.toml
+    rm .cargo/config.toml.vendor
+else
+    mv .cargo/config.toml.vendor .cargo/config.toml
+fi
 
 # "cargo vendor' outputs on stderr a message directing to add some data
 # to the project's .cargo/config.toml, data that it outputs on stdout.
