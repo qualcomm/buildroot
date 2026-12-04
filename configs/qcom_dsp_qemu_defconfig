@@ -50,6 +50,7 @@ BR2_RELRO_NONE=y
 
 BR2_PACKAGE_COREUTILS=y
 BR2_PACKAGE_COREMARK=y
+BR2_PACKAGE_FFMPEG=y
 
 # Mesa3D/LLVM/Rust (RustiCL OpenCL) are disabled for now -- rebuilding
 # without them to isolate the libc-test/hvx-stress bring-up from that much
