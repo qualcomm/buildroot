@@ -1,0 +1,5 @@
+# The Hexagon coprocessors: HVX (vector) and HMX (matrix) context management.
+# Kernel defconfigs may or may not enable them (the qemu one stopped doing so),
+# so the qcom defconfigs ask for them explicitly.
+CONFIG_HEXAGON_HVX=y
+CONFIG_HEXAGON_HMX=y
