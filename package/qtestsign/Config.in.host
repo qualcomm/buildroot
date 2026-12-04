@@ -1,0 +1,12 @@
+config BR2_PACKAGE_HOST_QTESTSIGN
+	bool "host qtestsign"
+	depends on BR2_PACKAGE_HOST_RUSTC_ARCH_SUPPORTS
+	select BR2_PACKAGE_HOST_RUSTC # host-python-cryptography
+	help
+	  Tool to "sign" Qualcomm firmware ELF images with a dummy
+	  certificate chain (test keys), in the format of the secure
+	  boot image authentication of Qualcomm platforms. No actual
+	  signature is generated: this only works for devices that
+	  have firmware secure boot disabled.
+
+	  https://github.com/msm8916-mainline/qtestsign
