@@ -590,8 +590,25 @@ else ifneq ($(GCC_TARGET_ARCH),)
 FFMPEG_CONF_OPTS += --cpu="$(GCC_TARGET_ARCH)"
 endif
 
+# A clang toolchain has no <tuple>-gcc / <tuple>-g++, which is what
+# --cross-prefix makes configure look for: give it the compilers.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+FFMPEG_CONF_OPTS += \
+	--cc="$(TARGET_CC)" \
+	--cxx="$(TARGET_CXX)"
+endif
+
 FFMPEG_CFLAGS = $(TARGET_CFLAGS)
 FFMPEG_LDFLAGS = $(TARGET_LDFLAGS)
+
+# Hexagon defaults to -fshort-enums: enums are as small as they can be (one
+# byte for most of them). ffmpeg stores options declared as AV_OPT_TYPE_INT
+# through an int pointer, also into fields that are an enum (such as the color
+# range of the buffer filter), which then clobbers the next fields and is
+# a misaligned access that traps (SIGBUS): use int-sized enums.
+ifeq ($(BR2_hexagon),y)
+FFMPEG_CFLAGS += -fno-short-enums
+endif
 
 # workaround for static_assert on uclibc-ng < 1.0.42
 FFMPEG_CFLAGS += -Dstatic_assert=_Static_assert
