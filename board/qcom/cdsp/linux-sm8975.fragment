@@ -1,0 +1,3 @@
+# HLX (Hexagon linear-algebra extension) context management, in addition to
+# the HVX and HMX of board/qcom/common/linux-coprocessors.fragment.
+CONFIG_HEXAGON_HLX=y
