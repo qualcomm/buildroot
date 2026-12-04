@@ -54,6 +54,18 @@ PERF_MAKE_FLAGS += LD="$(TARGET_LD) -m elf64ltsmip"
 endif
 endif
 
+# perf has no support for hexagon (there is no tools/perf/arch/hexagon): the
+# partial link of that empty directory fails with lld, which is the linker of
+# the hexagon kernel build, see perf-ld-nonempty.
+ifeq ($(BR2_hexagon),y)
+PERF_EMPTY_OBJ = $(LINUX_DIR)/tools/perf/perf-empty.o
+PERF_MAKE_FLAGS += \
+	LD="$(TOPDIR)/package/linux-tools/perf-ld-nonempty hexagon-unknown-linux-musl-ld.lld $(PERF_EMPTY_OBJ)"
+define PERF_BUILD_EMPTY_OBJ
+	$(TARGET_CC) -c -x c /dev/null -o $(PERF_EMPTY_OBJ)
+endef
+endif
+
 # The call to backtrace() function fails for ARC, because for some
 # reason the unwinder from libgcc returns early. Thus the usage of
 # backtrace() should be disabled in perf explicitly: at build time
@@ -180,6 +192,7 @@ define PERF_BUILD_CMDS
 			exit 1 ; \
 		fi \
 	fi
+	$(PERF_BUILD_EMPTY_OBJ)
 	$(TARGET_MAKE_ENV) $(MAKE1) $(PERF_MAKE_FLAGS) \
 		-C $(LINUX_DIR)/tools/perf O=$(LINUX_DIR)/tools/perf/
 endef

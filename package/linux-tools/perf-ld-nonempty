@@ -1,0 +1,16 @@
+#!/bin/sh
+#
+# Linker wrapper for perf with ld.lld.
+#
+# perf links the objects of each directory of its source tree into one object
+# with "ld -r". For a directory that has no object, as tools/perf/arch/<arch>
+# for an architecture perf has no support for, GNU ld produces an empty object,
+# but lld fails ("target emulation unknown: -m or at least one .o file
+# required"). Always pass an empty object as well: it changes nothing for the
+# other links.
+#
+# Usage: perf-ld-nonempty <real linker> <empty object> [linker arguments]
+real="$1"
+empty="$2"
+shift 2
+exec "${real}" "$@" "${empty}"
