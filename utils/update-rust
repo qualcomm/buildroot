@@ -126,6 +126,23 @@ def gen_hash_file_bin(hash_file, new_version):
             fd.write(f"sha256  {LICENSES[license]}  LICENSE-{license}\n")
 
 
+def gen_hash_file_rust_src(hash_file, new_version):
+    with hash_file.open("w") as fd:
+        fd.write("# Generated with utils/update-rust\n# Do not edit manually\n\n")
+        f_name = f"rust-src-{new_version}.tar.xz"
+        print(f"\r\033[KUpdating {f_name}", end="")
+        h_url = f"{RUST_DIST_URL}/{f_name}.sha256"
+        with urllib.request.urlopen(h_url) as r:
+            if r.status != 200:
+                raise RuntimeError(f"No hash for {f_name}. Has rust-src been removed?")
+            # rstrip() content, and explicitly add the \n, in case
+            # a hash file does not have a trailing \n.
+            fd.write(f"# From {h_url}\nsha256  {r.read().decode().rstrip()}\n")
+        fd.write("# Locally generated\n")
+        for license in LICENSES:
+            fd.write(f"sha256  {LICENSES[license]}  LICENSE-{license}\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Update rust")
     parser.add_argument("version", help="Rust version to update to", type=str)
@@ -135,8 +152,10 @@ def main():
     TOPDIR = pathlib.Path(__file__).parent.parent
     update_mk_file(TOPDIR / "package/rust/rust.mk", args.version)
     update_mk_file(TOPDIR / "package/rust-bin/rust-bin.mk", args.version)
+    update_mk_file(TOPDIR / "package/rust-src/rust-src.mk", args.version)
     gen_hash_file_src(TOPDIR / "package/rust/rust.hash", args.version)
     gen_hash_file_bin(TOPDIR / "package/rust-bin/rust-bin.hash", args.version)
+    gen_hash_file_rust_src(TOPDIR / "package/rust-src/rust-src.hash", args.version)
 
     print("\r\033[K", end="")
 
