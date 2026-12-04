@@ -3700,5 +3700,6 @@ F:	configs/qcom_sa8775_cdsp0_defconfig
 F:	configs/qcom_sa8797_cdsp0_defconfig
 F:	configs/qcom_dsp_qemu_defconfig
 F:	package/hexagonMVM/
+F:	package/qtestsign/
 F:	package/rust-src/
 F:	toolchain/toolchain-external/toolchain-external-hexagon/
