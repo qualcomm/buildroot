@@ -62,6 +62,9 @@ BR2_PACKAGE_FFMPEG=y
 # are unaffected. Requires CONFIG_HEXAGON_HVX=y in the kernel, which
 # board/qcom/common/linux-coprocessors.fragment enables.
 BR2_PACKAGE_HVX_STRESS=y
+# minivm, the hypervisor the kernel runs on in QEMU's virt machine (-bios): see
+# board/qcom/sa8775/post_image.sh for the command line.
+BR2_PACKAGE_HEXAGONMVM=y
 # On-target clang/lld toolchain: lets the booted rootfs itself compile and
 # link code, rather than only being a build artifact of the host build.
 BR2_PACKAGE_LLVM=y
