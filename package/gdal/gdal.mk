@@ -157,4 +157,9 @@ else
 GDAL_CONF_OPTS += -DGDAL_USE_LIBLZMA=OFF
 endif
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+GDAL_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include cstdlib"
+endif
+
 $(eval $(cmake-package))
