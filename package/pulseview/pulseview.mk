@@ -24,4 +24,10 @@ else
 PULSEVIEW_CONF_OPTS += -DENABLE_DECODE=FALSE
 endif
 
+# clang's Hexagon bit simplification produces invalid machine code here; see
+# toolchain_defects/hexagon-bitsimplify-non-dominating-def.
+ifeq ($(BR2_hexagon),y)
+PULSEVIEW_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -mllvm -hexagon-bit=0"
+endif
+
 $(eval $(cmake-package))
