@@ -45,4 +45,9 @@ define HPLIP_POST_INSTALL_TARGET_FIXUP
 endef
 HPLIP_POST_INSTALL_TARGET_HOOKS += HPLIP_POST_INSTALL_TARGET_FIXUP
 
+# The sources use "register", which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+HPLIP_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-register"
+endif
+
 $(eval $(autotools-package))
