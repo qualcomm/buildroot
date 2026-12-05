@@ -63,4 +63,10 @@ endef
 SLANG_POST_INSTALL_TARGET_HOOKS += SLANG_REMOVE_SLSH
 endif
 
+# HexagonBitSimplify can insert a COPY ahead of PHIs, crashing sldisply.c; see
+# toolchain_defects/hexagon-bitsimplify-phi-order.
+ifeq ($(BR2_hexagon),y)
+SLANG_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -mllvm -hexagon-bit=0"
+endif
+
 $(eval $(autotools-package))
