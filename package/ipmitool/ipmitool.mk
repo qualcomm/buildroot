@@ -52,4 +52,10 @@ endef
 IPMITOOL_POST_INSTALL_TARGET_HOOKS += IPMITOOL_REMOVE_IPMIEVD
 endif
 
+# Packed tables containing pointers: see
+# toolchain_defects/hexagon-musl-unaligned-relative-reloc.
+ifeq ($(BR2_hexagon),y)
+IPMITOOL_CONF_ENV += LDFLAGS="$(TARGET_LDFLAGS) -Wl,--no-pie"
+endif
+
 $(eval $(autotools-package))
