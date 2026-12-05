@@ -17,4 +17,11 @@ else
 TINYALSA_CONF_OPTS += -Dutils=disabled
 endif
 
+# meson.build does not install attributes.h, which pcm.h includes.
+define TINYALSA_INSTALL_ATTRIBUTES_H
+	$(INSTALL) -D -m 0644 $(@D)/include/tinyalsa/attributes.h \
+		$(STAGING_DIR)/usr/include/tinyalsa/attributes.h
+endef
+TINYALSA_POST_INSTALL_STAGING_HOOKS += TINYALSA_INSTALL_ATTRIBUTES_H
+
 $(eval $(meson-package))
