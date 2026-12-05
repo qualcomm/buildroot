@@ -36,4 +36,12 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 CAPS_MAKE_ENV += CFLAGS="$(TARGET_CXXFLAGS) -Wno-register"
 endif
 
+# clang cannot pass a builtin function as a template argument.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define CAPS_NO_BUILTIN_TEMPLATE_ARGS
+	$(SED) 's/v4f_map<__builtin_/v4f_map<::/g' $(@D)/dsp/*.h
+endef
+CAPS_POST_PATCH_HOOKS += CAPS_NO_BUILTIN_TEMPLATE_ARGS
+endif
+
 $(eval $(generic-package))
