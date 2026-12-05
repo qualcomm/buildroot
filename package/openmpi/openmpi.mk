@@ -54,6 +54,11 @@ ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
 OPENMPI_LIBS += -latomic
 endif
 
+# size_t is unsigned int on Hexagon; the bundled hwloc mixes it with unsigned long.
+ifeq ($(BR2_hexagon),y)
+OPENMPI_CFLAGS += -Wno-incompatible-pointer-types
+endif
+
 OPENMPI_CONF_ENV = CFLAGS="$(OPENMPI_CFLAGS)" LIBS="$(OPENMPI_LIBS)"
 
 $(eval $(autotools-package))
