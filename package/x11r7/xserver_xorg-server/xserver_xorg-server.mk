@@ -99,6 +99,10 @@ endif
 
 ifeq ($(BR2_PACKAGE_HAS_LIBGL),y)
 XSERVER_XORG_SERVER_CONF_OPTS += --enable-dri --enable-glx
+# glx needs dri.pc, which only mesa3d installs when libglvnd provides libgl.
+ifeq ($(BR2_PACKAGE_MESA3D_OPENGL_GLX),y)
+XSERVER_XORG_SERVER_DEPENDENCIES += mesa3d
+endif
 XSERVER_XORG_SERVER_DEPENDENCIES += libgl
 else
 XSERVER_XORG_SERVER_CONF_OPTS += --disable-dri --disable-glx
