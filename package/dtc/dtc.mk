@@ -52,8 +52,13 @@ DTC_INSTALL_GOAL = install-lib
 
 endif # $(BR2_PACKAGE_DTC_PROGRAMS) != y
 
+# The Makefile passes gcc-only warning options alongside -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+DTC_EXTRA_CFLAGS = -Wno-unknown-warning-option -Wno-unused-but-set-global
+endif
+
 define DTC_BUILD_CMDS
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) EXTRA_CFLAGS="$(TARGET_CFLAGS) -fPIC" -C $(@D) $(DTC_MAKE_OPTS)
+	$(TARGET_CONFIGURE_OPTS) $(MAKE) EXTRA_CFLAGS="$(TARGET_CFLAGS) -fPIC $(DTC_EXTRA_CFLAGS)" -C $(@D) $(DTC_MAKE_OPTS)
 endef
 
 # For staging, only the library is needed
