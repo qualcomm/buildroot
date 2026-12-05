@@ -1,0 +1,17 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] allocators: use the global aligned_alloc
+
+Upstream: not yet submitted
+
+---
+--- a/rak/allocators.h	2026-12-04 13:46:37.642385642 -0600
++++ b/rak/allocators.h	2026-12-04 13:46:37.669385959 -0600
+@@ -78,7 +78,7 @@
+ 
+   static pointer alloc_size(size_type size) {
+     // assert(size % LT_SMP_CACHE_BYTES == 0 && "Size must be a multiple of cacheline size");
+-    return static_cast<pointer>(std::aligned_alloc(LT_SMP_CACHE_BYTES, size));
++    return static_cast<pointer>(::aligned_alloc(LT_SMP_CACHE_BYTES, size));
+   }
+ 
+   void construct (pointer p, const T& value) { new((void*)p)T(value); }
