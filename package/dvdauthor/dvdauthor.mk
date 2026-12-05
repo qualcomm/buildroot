@@ -44,4 +44,12 @@ else
 DVDAUTHOR_CONF_OPTS += --disable-dvdunauthor
 endif
 
+# This version predates the ImageMagick 7 API. With GraphicsMagick instead,
+# configure forgets to use the pkg-config include path.
+DVDAUTHOR_CONF_ENV += ac_cv_prog_MAGICKCONFIG=
+ifeq ($(BR2_PACKAGE_GRAPHICSMAGICK),y)
+DVDAUTHOR_DEPENDENCIES += graphicsmagick
+DVDAUTHOR_CONF_ENV += CPPFLAGS="$(TARGET_CPPFLAGS) -I$(STAGING_DIR)/usr/include/GraphicsMagick"
+endif
+
 $(eval $(autotools-package))
