@@ -14,4 +14,9 @@ PCMANFM_CPE_ID_VALID = YES
 PCMANFM_CONF_ENV = LIBS=$(TARGET_NLS_LIBS)
 PCMANFM_CONF_OPTS = --with-gtk=3
 
+# clang rejects a pointer conversion gcc only warns about.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PCMANFM_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-pointer-types"
+endif
+
 $(eval $(autotools-package))
