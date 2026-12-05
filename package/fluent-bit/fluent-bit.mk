@@ -100,6 +100,13 @@ ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
 FLUENT_BIT_LDFLAGS += -latomic
 endif
 
+# The configure test for __thread calls __tls_get_addr() without declaring it,
+# so it fails with current compilers. The pthread fallback then reads keys that
+# were never created, which crashes with musl.
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+FLUENT_BIT_CONF_OPTS += -DFLB_HAVE_C_TLS=ON
+endif
+
 FLUENT_BIT_CONF_OPTS += \
 	-DCMAKE_EXE_LINKER_FLAGS="$(FLUENT_BIT_LDFLAGS)"
 
