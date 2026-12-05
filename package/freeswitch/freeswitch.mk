@@ -324,4 +324,12 @@ else
 FREESWITCH_CONF_OPTS += --disable-libvpx --disable-libyuv
 endif
 
+# New clang warnings, promoted to errors by -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define FREESWITCH_REMOVE_WERROR
+	find $(@D) -name Makefile -exec $(SED) 's/ -Werror / /g;s/ -Werror$$//' {} +
+endef
+FREESWITCH_POST_CONFIGURE_HOOKS += FREESWITCH_REMOVE_WERROR
+endif
+
 $(eval $(autotools-package))
