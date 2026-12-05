@@ -1,0 +1,16 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] double-conversion: add Hexagon
+
+Upstream: not yet submitted
+
+---
+--- a/Foundation/src/utils.h	2026-12-04 16:14:11.690586638 -0600
++++ b/Foundation/src/utils.h	2026-12-04 16:14:11.723587014 -0600
+@@ -140,6 +140,7 @@
+     defined(__hppa__) || defined(__ia64__) || \
+     defined(__mips__) || \
+     defined(__loongarch__) || \
++    defined(__hexagon__) || \
+     defined(__nios2__) || defined(__ghs) || \
+     defined(__powerpc__) || defined(__ppc__) || defined(__ppc64__) || \
+     defined(_POWER) || defined(_ARCH_PPC) || defined(_ARCH_PPC64) || \
