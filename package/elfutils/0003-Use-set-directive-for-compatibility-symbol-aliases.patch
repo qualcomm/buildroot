@@ -1,0 +1,16 @@
+Subject: [PATCH] Use an assembler directive for compatibility aliases
+
+Hexagon integrated assembly rejects bare symbol assignment statements.
+The portable .set directive preserves the same versioned alias.
+
+--- a/lib/eu-config.h
++++ b/lib/eu-config.h
+@@ -196,7 +196,7 @@
+ # ifndef NEW_VERSION
+ #  define OLD_VERSION(name, version) \
+   asm (".globl _compat." #version "." #name "\n\t" \
+-       "_compat." #version "." #name " = _new." #name "\n\t" \
++       ".set _compat." #version "." #name ", _new." #name "\n\t" \
+        ".symver _compat." #version "." #name "," #name "@" #version);
+ #  define NEW_VERSION(name, version) \
+   __typeof (name) name __asm__ ("_new." #name) used_in_asm; \
