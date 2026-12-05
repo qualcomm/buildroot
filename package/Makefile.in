@@ -341,6 +341,15 @@ TARGET_CONFIGURE_OPTS = \
 	INTLTOOL_PERL=$(PERL)
 
 
+# Gnulib's architecture tables omit Hexagon and cannot run a target program
+# while cross-compiling. allocframe grows the Hexagon stack downward.
+ifeq ($(BR2_hexagon),y)
+TARGET_CONFIGURE_OPTS += \
+	ac_cv_c_stack_direction=-1 \
+	sv_cv_stack_direction=-1 \
+	sv_cv_stack_direction_msg="grows down"
+endif
+
 HOST_MAKE_ENV = \
 	GIT_DIR=. \
 	PATH=$(BR_PATH) \
