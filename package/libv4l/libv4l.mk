@@ -82,4 +82,9 @@ define LIBV4L_FIX_FALLTHROUGH
 endef
 LIBV4L_POST_PATCH_HOOKS += LIBV4L_FIX_FALLTHROUGH
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBV4L_CXXFLAGS = $(TARGET_CXXFLAGS) -include cstdlib
+endif
+
 $(eval $(meson-package))
