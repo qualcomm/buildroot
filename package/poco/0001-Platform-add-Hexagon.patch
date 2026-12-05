@@ -1,0 +1,26 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] Platform: add Hexagon
+
+Upstream: not yet submitted
+
+---
+--- a/Foundation/include/Poco/Platform.h	2026-12-04 16:04:53.686169539 -0600
++++ b/Foundation/include/Poco/Platform.h	2026-12-04 16:04:53.705169761 -0600
+@@ -136,6 +136,7 @@
+ #define POCO_ARCH_RISCV64     0x10
+ #define POCO_ARCH_RISCV32     0x11
+ #define POCO_ARCH_LOONGARCH64 0x12
++#define POCO_ARCH_HEXAGON 0x80
+ 
+ 
+ #if defined(__ALPHA) || defined(__alpha) || defined(__alpha__) || defined(_M_ALPHA)
+@@ -237,6 +238,9 @@
+ #elif defined(__loongarch64)
+ 	#define POCO_ARCH POCO_ARCH_LOONGARCH64
+ 	#define POCO_ARCH_LITTLE_ENDIAN 1
++#elif defined(__hexagon__)
++	#define POCO_ARCH POCO_ARCH_HEXAGON
++	#define POCO_ARCH_LITTLE_ENDIAN 1
+ #endif
+ 
+ 
