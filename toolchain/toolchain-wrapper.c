@@ -527,6 +527,15 @@ int main(int argc, char **argv)
 	/* append forward args and terminating NULL */
 	memcpy(&args[n_args], &argv[1], sizeof(char *) * argc);
 
+#ifdef BR_CLANG_LD_SYSROOT
+	/* There is no libstdc++. clang maps -lstdc++ to libc++ itself, but not
+	 * on the -nostdlib links that libtool does for C++ libraries. */
+	for (i = n_args; args[i]; i++) {
+		if (!strcmp(args[i], "-lstdc++"))
+			args[i] = "-lc++";
+	}
+#endif
+
 	exec_args = args;
 #ifdef BR_CCACHE
 	/* If BR2_USE_CCACHE is set and its value is 1, enable ccache
