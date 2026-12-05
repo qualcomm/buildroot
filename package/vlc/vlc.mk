@@ -580,4 +580,9 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 VLC_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-function-pointer-types"
 endif
 
+# Missing #include <new>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+VLC_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include new"
+endif
+
 $(eval $(autotools-package))
