@@ -51,4 +51,9 @@ ifeq ($(BR2_PACKAGE_SOX),y)
 GTKIOSTREAM_DEPENDENCIES += sox
 endif
 
+# gtkiostream uses std::unary_function, which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+GTKIOSTREAM_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION"
+endif
+
 $(eval $(autotools-package))
