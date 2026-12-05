@@ -1,0 +1,30 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] errors: use XSI strerror_r unless building for glibc
+
+Upstream: not yet submitted
+
+---
+--- a/errors.c	2026-12-04 13:46:45.640479536 -0600
++++ b/errors.c	2026-12-04 13:46:45.665479829 -0600
+@@ -278,9 +278,9 @@
+   SMTPAPI_CHECK_ARGS (buf != NULL && buflen > 0, NULL);
+ 
+   if (error < 0)
+-#if HAVE_GNU_STRERROR_R
++#if HAVE_GNU_STRERROR_R && defined(__GLIBC__)
+     return strerror_r (-error, buf, buflen);
+-#elif HAVE_STRERROR_R
++#elif HAVE_STRERROR_R || !defined(__GLIBC__)
+     {
+       int n = strerror_r (-error, buf, buflen);
+ 
+--- a/examples/mail-file.c	2026-12-04 13:46:45.685480064 -0600
++++ b/examples/mail-file.c	2026-12-04 13:46:45.710480357 -0600
+@@ -24,6 +24,7 @@
+  */
+ #define _XOPEN_SOURCE 500
+ 
++#define _DEFAULT_SOURCE 1	/* getpass() */
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <ctype.h>
