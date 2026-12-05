@@ -118,7 +118,10 @@ endef
 
 ifeq ($(BR2_PACKAGE_HOST_RUSTC_TARGET_ARCH_SUPPORTS),y)
 define HOST_RUST_INSTALL_LIBSTD_TARGET
-	cd $(@D)/build/tmp/tarball/rust-std/$(RUSTC_TARGET_NAME)/rust-std-$(RUST_VERSION)-$(RUSTC_TARGET_NAME); \
+	mkdir -p $(@D)/build/tmp/br-rust-std
+	$(TAR) -C $(@D)/build/tmp/br-rust-std -xf \
+		$(@D)/build/dist/rust-std-$(RUST_VERSION)-$(RUSTC_TARGET_NAME).tar.xz
+	cd $(@D)/build/tmp/br-rust-std/rust-std-$(RUST_VERSION)-$(RUSTC_TARGET_NAME); \
 		./install.sh $(HOST_RUST_INSTALL_OPTS)
 endef
 endif
