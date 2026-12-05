@@ -171,4 +171,10 @@ define DHCP_INSTALL_TARGET_CMDS
 	$(DHCP_INSTALL_CLIENT)
 endef
 
+# clang warns about the quoting in CPPFLAGS, which libtool reads as -fPIC
+# being unsupported.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+DHCP_CONF_ENV += lt_cv_prog_compiler_pic_works=yes
+endif
+
 $(eval $(autotools-package))
