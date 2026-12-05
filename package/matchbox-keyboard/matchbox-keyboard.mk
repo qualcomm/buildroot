@@ -36,4 +36,7 @@ else
 MATCHBOX_KEYBOARD_CONF_OPTS += --disable-gtk3-im
 endif
 
+# libfakekey users do not name libXrender themselves.
+MATCHBOX_KEYBOARD_CONF_ENV += LDFLAGS="$(TARGET_LDFLAGS) -lXrender"
+
 $(eval $(autotools-package))
