@@ -1,0 +1,36 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] port.h: only use x86 port instructions on x86
+
+Upstream: not yet submitted
+
+---
+--- a/server/drivers/port.h	2026-12-04 14:44:11.528843177 -0600
++++ b/server/drivers/port.h	2026-12-04 14:44:11.549843423 -0600
+@@ -338,6 +338,8 @@
+ /*  ------------------------- Everything else ----------------------------- */
+ /*  Last chance! Use /dev/io and i386 ASM code (BSD4.3 ?) */
+ 
++#if defined(__i386__) || defined(__x86_64__)
++
+ /*  Read a byte from port */
+ static inline int port_in (unsigned short port) {
+ 	unsigned char value;
+@@ -352,6 +354,18 @@
+ 	);
+ }
+ 
++#else
++
++/*  No I/O port space on this architecture */
++static inline int port_in (unsigned short port) {
++	return 0;
++}
++
++static inline void port_out (unsigned short port, unsigned char val) {
++}
++
++#endif
++
+ /*  Get access to a specific port */
+ static inline int port_access (unsigned short port) {
+ 	static FILE *port_access_handle = NULL;
