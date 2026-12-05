@@ -14,4 +14,15 @@ PYTHON_AUTOBAHN_CPE_ID_PRODUCT = autobahn
 PYTHON_AUTOBAHN_SETUP_TYPE = hatch
 PYTHON_AUTOBAHN_DEPENDENCIES = host-python-cffi host-python-setuptools
 
+# The NVX extensions are built with -march=native, and the wheel carries its
+# own flatc, which collides with the one from flatbuffers.
+PYTHON_AUTOBAHN_ENV += AUTOBAHN_USE_NVX=0
+define PYTHON_AUTOBAHN_REMOVE_CONFLICTING_FLATC
+	rm -f $(TARGET_DIR)/usr/bin/flatc
+endef
+ifeq ($(BR2_PACKAGE_FLATBUFFERS),y)
+PYTHON_AUTOBAHN_DEPENDENCIES += flatbuffers
+PYTHON_AUTOBAHN_PRE_INSTALL_TARGET_HOOKS += PYTHON_AUTOBAHN_REMOVE_CONFLICTING_FLATC
+endif
+
 $(eval $(python-package))
