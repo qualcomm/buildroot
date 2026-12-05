@@ -23,4 +23,10 @@ define AUGEAS_REMOVE_TEST_LENSES
 endef
 AUGEAS_POST_INSTALL_TARGET_HOOKS += AUGEAS_REMOVE_TEST_LENSES
 
+# The hexagon driver does not add libunwind for C built with -fexceptions; see
+# toolchain_defects/hexagon-driver-ignores-unwindlib.
+ifeq ($(BR2_hexagon),y)
+AUGEAS_CONF_ENV += LIBS="-lunwind"
+endif
+
 $(eval $(autotools-package))
