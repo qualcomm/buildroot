@@ -11,4 +11,9 @@ UQMI_LICENSE = LGPL-2.0+
 UQMI_LICENSE_FILES = uqmi/uqmi.c
 UQMI_DEPENDENCIES = json-c libubox
 
+# The build passes a gcc-only warning option alongside -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+UQMI_CONF_OPTS += -DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -Wno-unknown-warning-option"
+endif
+
 $(eval $(cmake-package))
