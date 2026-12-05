@@ -75,4 +75,11 @@ ifeq ($(BR2_PACKAGE_SDL2_IMAGE),y)
 LIBV4L_DEPENDENCIES += sdl2_image
 endif
 
+
+# compiler.h uses a libc++ internal macro that no longer exists.
+define LIBV4L_FIX_FALLTHROUGH
+	$(SED) 's/_LIBCPP_FALLTHROUGH()/[[fallthrough]]/' $(@D)/include/compiler.h
+endef
+LIBV4L_POST_PATCH_HOOKS += LIBV4L_FIX_FALLTHROUGH
+
 $(eval $(meson-package))
