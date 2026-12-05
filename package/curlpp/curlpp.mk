@@ -12,4 +12,9 @@ CURLPP_LICENSE_FILES = doc/LICENSE
 CURLPP_INSTALL_STAGING = YES
 CURLPP_DEPENDENCIES = libcurl
 
+# Missing #include <cstddef>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+CURLPP_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include cstddef"
+endif
+
 $(eval $(cmake-package))
