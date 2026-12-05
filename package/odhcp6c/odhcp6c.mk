@@ -18,4 +18,16 @@ endef
 
 ODHCP6C_POST_INSTALL_TARGET_HOOKS += ODHCP6C_INSTALL_SCRIPT
 
+# The build passes gcc-only warning options alongside -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ODHCP6C_CONF_OPTS += -DCMAKE_C_FLAGS="$(TARGET_CFLAGS) -Wno-unknown-warning-option"
+endif
+
+define ODHCP6C_NO_WERROR
+	$(SED) '/ PRIVATE -Werror)$$/d' $(@D)/CMakeLists.txt
+endef
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ODHCP6C_POST_PATCH_HOOKS += ODHCP6C_NO_WERROR
+endif
+
 $(eval $(cmake-package))
