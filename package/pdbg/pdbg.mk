@@ -13,4 +13,9 @@ PDBG_DEPENDENCIES = host-dtc
 
 PDBG_MAKE_OPTS = "GIT_SHA1=\"v$(PDBG_VERSION)\""
 
+# New clang warning, promoted to an error by -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PDBG_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-error"
+endif
+
 $(eval $(autotools-package))
