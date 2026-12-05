@@ -117,4 +117,7 @@ define NETSURF_INSTALL_TARGET_CMDS
 		DESTDIR=$(TARGET_DIR) install
 endef
 
+# Host tools inherit LDFLAGS, and the host linker rejects this lld option.
+NETSURF_MAKE_ENV += LDFLAGS="$(filter-out -Wl$(comma)--undefined-version,$(TARGET_LDFLAGS)) -L$(@D)/tmpusr/lib"
+
 $(eval $(generic-package))
