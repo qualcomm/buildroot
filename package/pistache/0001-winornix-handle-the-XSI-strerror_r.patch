@@ -1,0 +1,27 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] winornix: handle the XSI strerror_r
+
+Upstream: not yet submitted
+
+---
+--- a/include/pistache/winornix.h	2026-12-04 16:14:01.136466169 -0600
++++ b/include/pistache/winornix.h	2026-12-04 16:14:01.167466523 -0600
+@@ -181,7 +181,17 @@
+ // Use #include PST_STRERROR_R_HDR
+ // mingw gcc doesn't define strerror_r (Oct/2024)
+ // gcc on macOS does define strerror_r, but the XSI version not the POSIX one
+-#if defined(__linux__) || (defined(__GNUC__) && (!defined(__MINGW32__)) && \
++#if defined(__linux__) && !defined(__GLIBC__)
++// XSI strerror_r (musl): wrap it to return char * like the GNU variant
++#include <string.h>
++static inline char * pst_xsi_strerror_r(int errnum, char * buf, size_t len)
++{
++    strerror_r(errnum, buf, len);
++    return buf;
++}
++#define PST_STRERROR_R_HDR "string.h"
++#define PST_STRERROR_R pst_xsi_strerror_r // returns char *
++#elif defined(__linux__) || (defined(__GNUC__) && (!defined(__MINGW32__)) && \
+       (!defined(__clang__)) && (!defined(__NetBSD__)) && (!defined(__APPLE__)))
+ #define PST_STRERROR_R_HDR "string.h"
+ #define PST_STRERROR_R strerror_r // returns char *
