@@ -39,4 +39,9 @@ else
 POWERTOP_CONF_ENV += ac_cv_search_delwin="-lncurses"
 endif
 
+# Missing #include <new>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+POWERTOP_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include new"
+endif
+
 $(eval $(autotools-package))
