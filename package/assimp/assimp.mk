@@ -42,4 +42,9 @@ ASSIMP_CONF_OPTS += -DASSIMP_BUILD_TESTS=OFF \
 	-DASSIMP_WARNINGS_AS_ERRORS=OFF \
 	-DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) $(ASSIMP_CXXFLAGS)"
 
+# Missing #include <iosfwd>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ASSIMP_CXXFLAGS += -include iostream
+endif
+
 $(eval $(cmake-package))
