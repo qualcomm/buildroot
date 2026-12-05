@@ -1,0 +1,19 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] crc: avoid a clang Hexagon crash
+
+Upstream: not yet submitted
+
+---
+--- a/src/crc.c	2026-12-04 13:07:12.874008249 -0600
++++ b/src/crc.c	2026-12-04 13:07:12.900008553 -0600
+@@ -165,6 +165,10 @@
+ }
+ /*- End of function --------------------------------------------------------*/
+ 
++#if defined(__hexagon__) && defined(__clang__)
++/* HexagonLoopIdiomRecognition asserts on this reflected CRC loop. */
++__attribute__((optnone))
++#endif
+ SPAN_DECLARE(uint16_t) crc_itu16_bits(uint8_t buf, int len, uint16_t crc)
+ {
+     int i;
