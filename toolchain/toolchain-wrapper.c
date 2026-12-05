@@ -53,6 +53,12 @@ static char *predef_args[] = {
 	"--sysroot", sysroot,
 #ifdef BR_CLANG_LD_SYSROOT
 	ld_sysroot,
+	/* The Hexagon software pipeliner generates wrong code; see
+	 * toolchain_defects/hexagon-machine-pipeliner-wrong-code. */
+	"--start-no-unused-arguments",
+	"-mllvm",
+	"-enable-pipeliner=false",
+	"--end-no-unused-arguments",
 #endif
 #ifdef BR_CLANG_CONFIG_FILE
 	BR_CLANG_CONFIG_FILE,
@@ -530,6 +536,10 @@ int main(int argc, char **argv)
 		}
 		if (lto && shared)
 			*cur++ = "-Wl,-u,_GLOBAL_OFFSET_TABLE_";
+		/* with LTO, code generation happens in the linker */
+		if (lto) {
+			*cur++ = "-Wl,-mllvm,-enable-pipeliner=false";
+		}
 	}
 #endif
 
