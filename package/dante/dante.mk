@@ -50,4 +50,9 @@ define DANTE_INSTALL_INIT_SYSV
 		$(TARGET_DIR)/etc/init.d/S50dante
 endef
 
+# cpu_set_t needs _GNU_SOURCE on musl.
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+DANTE_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -D_GNU_SOURCE"
+endif
+
 $(eval $(autotools-package))
