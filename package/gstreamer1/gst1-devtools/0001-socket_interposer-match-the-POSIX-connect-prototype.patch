@@ -1,0 +1,32 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] socket_interposer: match the POSIX connect() prototype
+
+Upstream: not yet submitted
+
+---
+--- a/validate/plugins/fault_injection/socket_interposer.c	2026-12-04 18:35:28.306942254 -0600
++++ b/validate/plugins/fault_injection/socket_interposer.c	2026-12-04 18:35:28.338942638 -0600
+@@ -100,11 +100,12 @@
+ }
+ 
+ int
+-connect (int socket, const struct sockaddr_in *addrin, socklen_t address_len)
++connect (int socket, const struct sockaddr *addr, socklen_t address_len)
+ {
++  const struct sockaddr_in *addrin = (const struct sockaddr_in *) addr;
+   size_t i;
+   int override_errno = 0;
+-  typedef ssize_t (*real_connect_fn) (int, const struct sockaddr_in *,
++  typedef ssize_t (*real_connect_fn) (int, const struct sockaddr *,
+       socklen_t);
+   static real_connect_fn real_connect = 0;
+   ssize_t ret = 0;
+@@ -137,7 +138,7 @@
+   }
+ 
+   if (!override_errno) {
+-    ret = real_connect (socket, addrin, address_len);
++    ret = real_connect (socket, addr, address_len);
+   } else {
+     // override errno
+     errno = override_errno;
