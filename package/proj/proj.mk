@@ -19,6 +19,12 @@ PROJ_CFLAGS += -O0
 PROJ_CXXFLAGS += -O0
 endif
 
+# clang asserts in exact dynamic_cast codegen on 32-bit targets; see
+# toolchain_defects/clang-exact-dynamic-cast-32bit-assert.
+ifeq ($(BR2_hexagon),y)
+PROJ_CXXFLAGS += -fno-assume-unique-vtables
+endif
+
 PROJ_CONF_OPTS = \
 	-DBUILD_APPS=$(if $(BR2_PACKAGE_PROJ_APPS),ON,OFF) \
 	-DCMAKE_C_FLAGS="$(PROJ_CFLAGS)" \
