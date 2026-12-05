@@ -365,6 +365,16 @@ int main(int argc, char **argv)
 		return 2;
 	}
 
+#ifdef BR_CLANG_LD_SYSROOT
+	/* gcc option that build systems use and clang does not implement. */
+	for (i = 1; i < argc; i++) {
+		if (!strcmp(argv[i], "-print-sysroot")) {
+			puts(sysroot);
+			return 0;
+		}
+	}
+#endif
+
 	/* start with predefined args */
 	for (i = 0; i < sizeof(predef_args) / sizeof(predef_args[0]); i++) {
 		/* skip linker flags when we know we are not linking */
