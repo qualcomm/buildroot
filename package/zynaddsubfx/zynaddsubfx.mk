@@ -44,4 +44,9 @@ else
 ZYNADDSUBFX_CONF_OPTS += -DPaEnable=OFF
 endif
 
+# Missing #include <pthread.h>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ZYNADDSUBFX_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include pthread.h -include cstdlib"
+endif
+
 $(eval $(cmake-package))
