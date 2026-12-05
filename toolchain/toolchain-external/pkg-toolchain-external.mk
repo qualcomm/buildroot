@@ -330,6 +330,16 @@ define TOOLCHAIN_EXTERNAL_INSTALL_WRAPPER
 	done
 endef
 
+# A clang toolchain ships no <tuple>-gcc, -g++ or -cpp, but many hand-written
+# package makefiles hardcode $(TARGET_CROSS)gcc and friends. Provide them as
+# trampolines to the wrapped clang drivers.
+ifeq ($(BR2_TOOLCHAIN_EXTERNAL_CLANG),y)
+define TOOLCHAIN_EXTERNAL_INSTALL_CLANG_GCC_ALIASES
+	$(Q)$(TOPDIR)/toolchain/toolchain-external/clang-gcc-aliases.sh \
+		$(HOST_DIR)/bin $(TOOLCHAIN_EXTERNAL_PREFIX) \
+		$(TOOLCHAIN_EXTERNAL_BIN)
+endef
+endif
 
 # Various utility functions used by the external toolchain package
 # infrastructure. Those functions are mainly responsible for:
@@ -676,6 +686,7 @@ define $(2)_INSTALL_STAGING_CMDS
 	$$(TOOLCHAIN_EXTERNAL_INSTALL_CLANG_RUNTIME)
 	$$(TOOLCHAIN_EXTERNAL_GLIBC_NO_LIBCRYPT)
 	$$(TOOLCHAIN_EXTERNAL_INSTALL_WRAPPER)
+	$$(TOOLCHAIN_EXTERNAL_INSTALL_CLANG_GCC_ALIASES)
 	$$(TOOLCHAIN_EXTERNAL_INSTALL_GDBINIT)
 	$$(TOOLCHAIN_EXTERNAL_FIXUP_PRETTY_PRINTER_LOADER)
 endef
