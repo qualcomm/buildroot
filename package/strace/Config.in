@@ -1,5 +1,7 @@
 config BR2_PACKAGE_STRACE
 	bool "strace"
+	# No Hexagon ptrace/syscall backend exists in strace.
+	depends on !BR2_hexagon
 	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_1 # time_types.h
 	depends on !BR2_RISCV_32
 	help
