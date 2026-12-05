@@ -75,4 +75,9 @@ endef
 # NOTE: Even though this package has a configure script, it is not generated
 # using the autotools, so we have to use the generic package infrastructure.
 
+# dhcpcd has no seccomp filter for Hexagon.
+ifeq ($(BR2_hexagon),y)
+DHCPCD_CONFIG_OPTS += --disable-privsep
+endif
+
 $(eval $(generic-package))
