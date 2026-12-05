@@ -139,4 +139,11 @@ endef
 
 LIBCAMERA_POST_BUILD_HOOKS += LIBCAMERA_BUILD_STRIP_IPA_SO
 
+# musl on Hexagon does not define SYS_clone3 (the kernel marks it broken
+# there, so the call returns ENOSYS), and a header relies on a transitive
+# <sys/types.h>.
+ifeq ($(BR2_hexagon),y)
+LIBCAMERA_CXXFLAGS += $(TARGET_CXXFLAGS) -include sys/types.h -DSYS_clone3=435
+endif
+
 $(eval $(meson-package))
