@@ -54,4 +54,9 @@ else
 MJPEGTOOLS_CONF_OPTS += --without-dga
 endif
 
+# The sources still use the register storage class.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+MJPEGTOOLS_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-register -D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR"
+endif
+
 $(eval $(autotools-package))
