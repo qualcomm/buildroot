@@ -71,4 +71,9 @@ define REDIS_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/redis.service
 endef
 
+# The module Makefile passes compiler-driver options in LDFLAGS to $(LD).
+ifeq ($(BR2_hexagon),y)
+REDIS_BUILDOPTS += LD="$(TARGET_CC)"
+endif
+
 $(eval $(generic-package))
