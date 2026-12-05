@@ -342,6 +342,19 @@ define QT5BASE_CONFIGURE_HOSTCC
 	$(SED) 's,^QMAKE_CXX\s*=.*,QMAKE_CXX = $(HOSTCXX_NOCCACHE),' $(@D)/mkspecs/common/g++-base.conf
 endef
 
+# The device mkspec assumes gcc. Tell qmake when the target compiler is really
+# clang, so that it probes for the default search paths the clang way. Host
+# builds use the same mkspec, so keep this to target builds.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define QT5BASE_CONFIGURE_CLANG
+	printf '!host_build {\n QMAKE_COMPILER = gcc clang llvm\n QMAKE_LFLAGS += -Wl$(comma)--undefined-version\n}\n' \
+		>$(@D)/mkspecs/devices/linux-buildroot-g++/clang.conf
+	$(SED) 's|^include(../common/linux_device_pre.conf)$$|&\ninclude(clang.conf)|' \
+		$(@D)/mkspecs/devices/linux-buildroot-g++/qmake.conf
+endef
+QT5BASE_CONFIGURE_OPTS += -no-pch
+endif
+
 # Must be last so can override all options set by Buildroot
 QT5BASE_CONFIGURE_OPTS += $(call qstrip,$(BR2_PACKAGE_QT5BASE_CUSTOM_CONF_OPTS))
 
@@ -357,6 +370,7 @@ define QT5BASE_CONFIGURE_CMDS
 	$(QT5BASE_CONFIGURE_ARCH_CONFIG_LIBATOMIC)
 	$(QT5BASE_CONFIGURE_ARCH_CONFIG_LIBEXECINFO)
 	$(QT5BASE_CONFIGURE_HOSTCC)
+	$(QT5BASE_CONFIGURE_CLANG)
 	(cd $(@D); \
 		$(TARGET_MAKE_ENV) \
 		PKG_CONFIG="$(PKG_CONFIG_HOST_BINARY)" \
