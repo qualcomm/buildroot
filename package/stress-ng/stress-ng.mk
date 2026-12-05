@@ -12,6 +12,11 @@ STRESS_NG_LICENSE_FILES = COPYING
 STRESS_NG_MAKE_FLAGS = \
 	PRESERVE_CFLAGS=1
 
+ifeq ($(BR2_hexagon),y)
+# LLVM 23.1.5 crashes at -O1 on stress-cacheline.c; keep the stressor at -O0.
+STRESS_NG_MAKE_FLAGS += CACHELINE_CFLAGS=-O0
+endif
+
 ifeq ($(BR2_PACKAGE_LIBBSD),y)
 STRESS_NG_DEPENDENCIES += libbsd
 endif
