@@ -33,4 +33,17 @@ else
 DRBD_UTILS_CONF_OPTS += --with-udev=no
 endif
 
+# New clang warning, promoted to an error by -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+DRBD_UTILS_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-unknown-warning-option -Wno-defaulted-function-deleted"
+endif
+
+# drbdmon hardcodes -Werror, which new clang warnings trip.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define DRBD_UTILS_NO_WERROR
+	$(SED) 's/ -Werror -pedantic-errors / -include time.h -include sched.h -include stdlib.h -include errno.h -include exception /' $(@D)/user/drbdmon/Makefile.in
+endef
+DRBD_UTILS_POST_PATCH_HOOKS += DRBD_UTILS_NO_WERROR
+endif
+
 $(eval $(autotools-package))
