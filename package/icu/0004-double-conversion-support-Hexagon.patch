@@ -1,0 +1,16 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] double-conversion: support Hexagon
+
+Upstream: not yet submitted
+
+---
+--- a/source/i18n/double-conversion-utils.h	2026-12-04 12:29:12.843412605 -0600
++++ b/source/i18n/double-conversion-utils.h	2026-12-04 12:29:12.893413192 -0600
+@@ -147,6 +147,7 @@
+ // If it prints "correct" then the architecture should be here, in the "correct" section.
+ #if defined(_M_X64) || defined(__x86_64__) || \
+     defined(__ARMEL__) || defined(__avr32__) || defined(_M_ARM) || defined(_M_ARM64) || \
++    defined(__hexagon__) || \
+     defined(__hppa__) || defined(__ia64__) || \
+     defined(__mips__) || \
+     defined(__loongarch__) || \
