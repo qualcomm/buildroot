@@ -10,4 +10,9 @@ EDID_DECODE_SITE_METHOD = git
 EDID_DECODE_LICENSE = MIT
 EDID_DECODE_LICENSE_FILES = LICENSE
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+EDID_DECODE_CXXFLAGS = $(TARGET_CXXFLAGS) -include cstdlib
+endif
+
 $(eval $(meson-package))
