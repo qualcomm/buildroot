@@ -16,4 +16,9 @@ ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
 WAMPCC_CONF_OPTS += -DCMAKE_EXE_LINKER_FLAGS=-latomic
 endif
 
+# Missing #include <atomic>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+WAMPCC_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include atomic"
+endif
+
 $(eval $(cmake-package))
