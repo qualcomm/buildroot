@@ -61,4 +61,9 @@ endif
 
 OPENMPI_CONF_ENV = CFLAGS="$(OPENMPI_CFLAGS)" LIBS="$(OPENMPI_LIBS)"
 
+# configure otherwise picks up the dangling gfortran wrapper.
+ifneq ($(BR2_TOOLCHAIN_HAS_FORTRAN),y)
+OPENMPI_CONF_ENV += FC=no F77=no
+endif
+
 $(eval $(autotools-package))
