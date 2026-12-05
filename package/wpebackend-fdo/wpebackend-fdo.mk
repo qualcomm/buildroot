@@ -12,4 +12,9 @@ WPEBACKEND_FDO_LICENSE = BSD-2-Clause
 WPEBACKEND_FDO_LICENSE_FILES = COPYING
 WPEBACKEND_FDO_DEPENDENCIES = libepoxy libglib2 libwpe wayland
 
+# A narrowing conversion that only clang rejects.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+WPEBACKEND_FDO_CXXFLAGS = $(TARGET_CXXFLAGS) -Wno-c++11-narrowing
+endif
+
 $(eval $(meson-package))
