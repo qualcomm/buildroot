@@ -138,5 +138,10 @@ define FRR_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/frr@.service
 endef
 
+# size_t is unsigned int on Hexagon; the two types have the same size.
+ifeq ($(BR2_hexagon),y)
+FRR_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-pointer-types"
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
