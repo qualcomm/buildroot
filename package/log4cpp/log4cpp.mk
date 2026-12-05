@@ -29,4 +29,9 @@ endef
 
 LOG4CPP_POST_INSTALL_TARGET_HOOKS += LOG4CPP_TARGET_CONFIG_SCRIPT_REMOVE
 
+# The bundled snprintf uses "register", removed in C++17.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LOG4CPP_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-register"
+endif
+
 $(eval $(autotools-package))
