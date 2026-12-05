@@ -101,4 +101,9 @@ ifeq ($(BR2_TOOLCHAIN_HAS_THREADS),)
 GHOSTSCRIPT_CONF_OPTS += --without-tesseract
 endif
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+GHOSTSCRIPT_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include cstdlib"
+endif
+
 $(eval $(autotools-package))
