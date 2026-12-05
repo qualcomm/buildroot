@@ -236,6 +236,7 @@ int main(int argc, char **argv)
 	char *basename;
 	char *env_debug;
 	int ret, i, count = 0, debug = 0, found_shared = 0, found_nonoption = 0;
+	int compile_only = 0;
 	size_t n_args;
 
 	/* Debug the wrapper to see arguments it was called with.
@@ -302,12 +303,14 @@ int main(int argc, char **argv)
 		return 3;
 	}
 
-	/* any non-option (E.G. source / object files) arguments passed? */
+	/* Linker-only flags must not reach compile/preprocess checks in clang. */
 	for (i = 1; i < argc; i++) {
-		if (argv[i][0] != '-') {
+		if (argv[i][0] != '-')
 			found_nonoption = 1;
-			break;
-		}
+		if (!strcmp(argv[i], "-c") || !strcmp(argv[i], "-S") ||
+		    !strcmp(argv[i], "-E") || !strcmp(argv[i], "-M") ||
+		    !strcmp(argv[i], "-MM") || !strcmp(argv[i], "-fsyntax-only"))
+			compile_only = 1;
 	}
 
 	/* Check for unsafe library and header paths */
@@ -354,7 +357,8 @@ int main(int argc, char **argv)
 	/* start with predefined args */
 	for (i = 0; i < sizeof(predef_args) / sizeof(predef_args[0]); i++) {
 		/* skip linker flags when we know we are not linking */
-		if (found_nonoption || strncmp(predef_args[i], "-Wl,", strlen("-Wl,")))
+		if ((found_nonoption && !compile_only) ||
+		    strncmp(predef_args[i], "-Wl,", strlen("-Wl,")))
 			*cur++ = predef_args[i];
 	}
 
@@ -466,7 +470,7 @@ int main(int argc, char **argv)
 		if (i == argc)
 			*cur++ = "-fPIE";
 
-		if (!found_shared)
+		if (!found_shared && !compile_only)
 			*cur++ = "-pie";
 	}
 #endif
@@ -476,7 +480,7 @@ int main(int argc, char **argv)
 		    !strcmp(argv[i], "-D__UBOOT__"))
 			break;
 	}
-	if (i == argc && found_nonoption) {
+	if (i == argc && found_nonoption && !compile_only) {
 #ifdef BR2_ZTEXT
 		*cur++ = "-Wl,-z,text";
 #endif
