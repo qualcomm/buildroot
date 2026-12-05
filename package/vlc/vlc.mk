@@ -575,4 +575,9 @@ else
 VLC_CONF_OPTS += --disable-gnutls
 endif
 
+# musl declares ioctl() with an int request.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+VLC_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-function-pointer-types"
+endif
+
 $(eval $(autotools-package))
