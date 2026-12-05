@@ -41,4 +41,9 @@ SOAPY_SDR_CONF_OPTS += -DENABLE_PYTHON=OFF \
 	-DUSE_PYTHON_CONFIG=OFF
 endif
 
+# Missing #include <iterator>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SOAPY_SDR_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include iterator"
+endif
+
 $(eval $(cmake-package))
