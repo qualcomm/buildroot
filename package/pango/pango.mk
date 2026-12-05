@@ -49,5 +49,14 @@ ifeq ($(BR2_PACKAGE_XLIB_LIBXFT)$(BR2_PACKAGE_XLIB_LIBXRENDER),yy)
 PANGO_DEPENDENCIES += xlib_libXft xlib_libXrender
 endif
 
+# clang folds -Wunused-but-set-global into unused-but-set-variable, which
+# trips on the parent_class pointers that G_DEFINE_TYPE declares.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define PANGO_NO_WERROR_UNUSED_BUT_SET
+	$(SED) "/'-Werror=unused-but-set-variable',/d" $(@D)/meson.build
+endef
+PANGO_POST_PATCH_HOOKS += PANGO_NO_WERROR_UNUSED_BUT_SET
+endif
+
 $(eval $(meson-package))
 $(eval $(host-meson-package))
