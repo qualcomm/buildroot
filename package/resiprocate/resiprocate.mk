@@ -57,4 +57,9 @@ else
 RESIPROCATE_CONF_OPTS += -DBUILD_REND=OFF
 endif
 
+# A header relies on size_t from a transitive include.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+RESIPROCATE_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include stddef.h -include stdlib.h"
+endif
+
 $(eval $(cmake-package))
