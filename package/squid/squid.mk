@@ -101,4 +101,9 @@ define SQUID_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/squid.service
 endef
 
+# Missing #include <exception>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SQUID_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include exception"
+endif
+
 $(eval $(autotools-package))
