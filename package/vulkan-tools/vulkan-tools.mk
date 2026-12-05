@@ -39,4 +39,9 @@ else
 VULKAN_TOOLS_CONF_OPTS += -DBUILD_WSI_WAYLAND_SUPPORT=OFF
 endif
 
+# Missing #include <ctime>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+VULKAN_TOOLS_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include ctime"
+endif
+
 $(eval $(cmake-package))
