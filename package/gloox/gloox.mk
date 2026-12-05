@@ -44,4 +44,12 @@ else
 GLOOX_CONF_OPTS += --without-gnutls --without-openssl
 endif
 
+# A braced initializer is not valid for this argument before C++11.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define GLOOX_FIX_BRACED_ARGUMENT
+	$(SED) 's/strlen( label ), { 0 }, 1, 0 )/strlen( label ), 0, 0, 0 )/' $(@D)/src/tlsopensslclient.cpp
+endef
+GLOOX_POST_PATCH_HOOKS += GLOOX_FIX_BRACED_ARGUMENT
+endif
+
 $(eval $(autotools-package))
