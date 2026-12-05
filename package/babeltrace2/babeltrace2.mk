@@ -46,5 +46,10 @@ ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
 BABELTRACE2_CONF_ENV += LIBS=-latomic
 endif
 
+# Missing #include <exception>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+BABELTRACE2_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include exception -Wno-c++11-narrowing"
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
