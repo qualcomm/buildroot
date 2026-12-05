@@ -35,4 +35,9 @@ SUBVERSION_CONF_OPTS = \
 	--without-libmagic
 SUBVERSION_CONF_ENV = LIBS=$(TARGET_NLS_LIBS)
 
+# strdup() is hidden in the strict C mode used for the bundled linenoise.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SUBVERSION_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -D_GNU_SOURCE"
+endif
+
 $(eval $(autotools-package))
