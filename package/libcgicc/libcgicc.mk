@@ -16,4 +16,9 @@ LIBCGICC_CONF_OPTS = \
 	--disable-demos \
 	--disable-doc
 
+# libcgicc uses std::unary_function, which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBCGICC_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION"
+endif
+
 $(eval $(autotools-package))
