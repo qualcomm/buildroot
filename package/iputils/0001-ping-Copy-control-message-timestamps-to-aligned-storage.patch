@@ -1,0 +1,20 @@
+Subject: [PATCH] ping: copy control-message timestamps to aligned storage
+
+On 32-bit Hexagon with 64-bit time_t, CMSG_DATA can be four-byte aligned
+while struct timeval requires eight-byte alignment. Dereferencing the
+cast causes SIGBUS when receiving replies. Copy into the existing aligned
+local timeval before accessing it.
+
+--- a/ping/ping_common.c
++++ b/ping/ping_common.c
+@@ -713,7 +713,9 @@
+ 						continue;
+ 					if (c->cmsg_len < CMSG_LEN(sizeof(struct timeval)))
+ 						continue;
+-					recv_timep = (struct timeval *)CMSG_DATA(c);
++					/* Ancillary data need not align a time64 timeval. */
++					memcpy(&recv_time, CMSG_DATA(c), sizeof(recv_time));
++					recv_timep = &recv_time;
+ 				}
+ #endif
+ 
