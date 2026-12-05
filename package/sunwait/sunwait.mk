@@ -22,4 +22,10 @@ define SUNWAIT_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/sunwait $(TARGET_DIR)/usr/bin/sunwait
 endef
 
+# The makefile lists headers as objects, which clang refuses to link.
+define SUNWAIT_DROP_HEADER_SOURCES
+	$(SED) '/^SOURCES=/s/ [^ ]*\.h//g' $(@D)/makefile
+endef
+SUNWAIT_POST_PATCH_HOOKS += SUNWAIT_DROP_HEADER_SOURCES
+
 $(eval $(generic-package))
