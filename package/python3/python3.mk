@@ -38,7 +38,15 @@ HOST_PYTHON3_CONF_ENV += \
 	py_cv_module__codecs_tw=n/a \
 	py_cv_module__uuid=n/a
 
-PYTHON3_DEPENDENCIES = host-python3 libffi
+PYTHON3_DEPENDENCIES = host-python3
+
+# libffi has no Hexagon backend. Keep the interpreter and other extension
+# modules available without pretending that ctypes can call the target ABI.
+ifeq ($(BR2_hexagon),y)
+PYTHON3_CONF_ENV += py_cv_module__ctypes=n/a
+else
+PYTHON3_DEPENDENCIES += libffi
+endif
 
 HOST_PYTHON3_DEPENDENCIES = \
 	host-autoconf-archive \
