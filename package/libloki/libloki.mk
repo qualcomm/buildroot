@@ -21,9 +21,14 @@ LIBLOKI_BUILD_TARGETS += build-static build-shared
 LIBLOKI_INSTALL_TARGETS += install-static install-shared
 endif
 
+# New clang error for a construct gcc accepts.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBLOKI_EXTRA_CXXFLAGS = -Wno-unknown-warning-option -Wno-missing-template-arg-list-after-template-kw
+endif
+
 define LIBLOKI_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) $(TARGET_CONFIGURE_OPTS) \
-		CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++11" \
+		CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++11 $(LIBLOKI_EXTRA_CXXFLAGS)" \
 		-C $(@D) $(LIBLOKI_BUILD_TARGETS)
 endef
 
