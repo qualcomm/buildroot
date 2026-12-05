@@ -362,4 +362,9 @@ define MPD_INSTALL_INIT_SYSV
 		$(TARGET_DIR)/etc/init.d/S95mpd
 endef
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+MPD_CXXFLAGS = $(TARGET_CXXFLAGS) -include cstdlib
+endif
+
 $(eval $(meson-package))
