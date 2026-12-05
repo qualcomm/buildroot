@@ -14,4 +14,13 @@ LIBODB_PGSQL_INSTALL_STAGING = YES
 LIBODB_PGSQL_DEPENDENCIES = postgresql libodb
 LIBODB_PGSQL_CONF_ENV = CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++11"
 
+# The package's top-level "version" file shadows the C++ <version> header.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBODB_PGSQL_RENAME_VERSION_FILE
+	mv $(@D)/version $(@D)/version.txt
+	$(SED) '/^dist_doc_DATA/s/ version$$/ version.txt/' $(@D)/Makefile
+endef
+LIBODB_PGSQL_POST_CONFIGURE_HOOKS += LIBODB_PGSQL_RENAME_VERSION_FILE
+endif
+
 $(eval $(autotools-package))

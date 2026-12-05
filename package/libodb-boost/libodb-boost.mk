@@ -16,5 +16,14 @@ HOST_LIBODB_BOOST_DEPENDENCIES = host-boost host-libodb
 LIBODB_BOOST_CONF_ENV = CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++11"
 HOST_LIBODB_BOOST_CONF_ENV = CXXFLAGS="$(HOST_CXXFLAGS) -std=c++11"
 
+# The package's top-level "version" file shadows the C++ <version> header.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBODB_BOOST_RENAME_VERSION_FILE
+	mv $(@D)/version $(@D)/version.txt
+	$(SED) '/^dist_doc_DATA/s/ version$$/ version.txt/' $(@D)/Makefile
+endef
+LIBODB_BOOST_POST_CONFIGURE_HOOKS += LIBODB_BOOST_RENAME_VERSION_FILE
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
