@@ -37,4 +37,6 @@ else
 UHTTPD_CONF_OPTS += -DUBUS_SUPPORT=OFF
 endif
 
+UHTTPD_CONF_OPTS += -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
 $(eval $(cmake-package))
