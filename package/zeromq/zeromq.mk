@@ -104,4 +104,9 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG)$(BR2_PACKAGE_ZEROMQ_PGM),yy)
 ZEROMQ_CONF_OPTS += CPPFLAGS="$(TARGET_CPPFLAGS) -Drestrict=__restrict__"
 endif
 
+# Missing #include <new>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ZEROMQ_CONF_OPTS += CXXFLAGS="$(TARGET_CXXFLAGS) -include new"
+endif
+
 $(eval $(autotools-package))
