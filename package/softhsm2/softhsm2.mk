@@ -21,4 +21,9 @@ else
 SOFTHSM2_CONF_OPTS += --disable-p11-kit
 endif
 
+# Missing #include <time.h>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SOFTHSM2_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include time.h"
+endif
+
 $(eval $(autotools-package))
