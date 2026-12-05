@@ -40,4 +40,13 @@ else
 LIBJXL_CONF_OPTS += -DCMAKE_DISABLE_FIND_PACKAGE_JPEG=ON
 endif
 
+# -mrelax-all crashes the Hexagon assembler; see
+# toolchain_defects/hexagon-mc-relax-all-assert.
+ifeq ($(BR2_hexagon),y)
+define LIBJXL_NO_RELAX_ALL
+	$(SED) '/-Xclang -mrelax-all/s/add_compile_options.*/add_compile_options()/' $(@D)/CMakeLists.txt
+endef
+LIBJXL_POST_PATCH_HOOKS += LIBJXL_NO_RELAX_ALL
+endif
+
 $(eval $(cmake-package))
