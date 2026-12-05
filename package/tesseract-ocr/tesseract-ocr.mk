@@ -69,4 +69,9 @@ endef
 
 TESSERACT_OCR_POST_INSTALL_TARGET_HOOKS += TESSERACT_OCR_INSTALL_LANG_DATA
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+TESSERACT_OCR_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include cstdlib"
+endif
+
 $(eval $(autotools-package))
