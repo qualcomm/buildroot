@@ -20,4 +20,13 @@ define GRAPHITE2_DISABLE_TESTS_DOC
 endef
 GRAPHITE2_POST_PATCH_HOOKS += GRAPHITE2_DISABLE_TESTS_DOC
 
+# CMakeLists.txt links with -nodefaultlibs and names libgcc explicitly.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define GRAPHITE2_USE_COMPILER_RUNTIME
+	$(SED) 's%target_link_libraries(graphite2 c gcc)%target_link_libraries(graphite2 c "'"`$(TARGET_CC) -print-libgcc-file-name`"'")%' \
+		$(@D)/src/CMakeLists.txt
+endef
+GRAPHITE2_PRE_CONFIGURE_HOOKS += GRAPHITE2_USE_COMPILER_RUNTIME
+endif
+
 $(eval $(cmake-package))
