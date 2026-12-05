@@ -37,4 +37,11 @@ define USTREAMER_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/bin/ustreamer-dump
 endef
 
+ifneq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
+define USTREAMER_DROP_LIBATOMIC
+	$(SED) '/_LDFLAGS += -latomic$$/s/ += -latomic/ +=/' $(@D)/src/Makefile
+endef
+USTREAMER_POST_PATCH_HOOKS += USTREAMER_DROP_LIBATOMIC
+endif
+
 $(eval $(generic-package))
