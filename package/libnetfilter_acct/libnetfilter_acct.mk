@@ -12,4 +12,10 @@ LIBNETFILTER_ACCT_DEPENDENCIES = host-pkgconf libmnl
 LIBNETFILTER_ACCT_LICENSE = LGPL-2.1+
 LIBNETFILTER_ACCT_LICENSE_FILES = COPYING
 
+# clang ignores the visibility attribute EXPORT_SYMBOL() adds after each
+# definition, which would leave the library exporting nothing.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBNETFILTER_ACCT_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -fvisibility=default"
+endif
+
 $(eval $(autotools-package))
