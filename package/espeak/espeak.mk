@@ -33,12 +33,19 @@ endef
 
 define ESPEAK_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/src $(TARGET_CONFIGURE_OPTS) \
+		CXXFLAGS="$(TARGET_CXXFLAGS) $(ESPEAK_EXTRA_CXXFLAGS)" \
 		AUDIO="$(ESPEAK_AUDIO_BACKEND)" all
 endef
 
 define ESPEAK_INSTALL_TARGET_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/src $(TARGET_CONFIGURE_OPTS) \
+		CXXFLAGS="$(TARGET_CXXFLAGS) $(ESPEAK_EXTRA_CXXFLAGS)" \
 		AUDIO="$(ESPEAK_AUDIO_BACKEND)" DESTDIR="$(TARGET_DIR)" install
 endef
+
+# The sources use "register", which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ESPEAK_EXTRA_CXXFLAGS = -Wno-register
+endif
 
 $(eval $(generic-package))
