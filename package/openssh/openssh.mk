@@ -150,4 +150,13 @@ endef
 OPENSSH_POST_INSTALL_TARGET_HOOKS += OPENSSH_INSTALL_KEY_UTILS
 endif
 
+# The Hexagon driver searches the sysroot before -L., so -lssh would pick up the
+# libssh package; see toolchain_defects/hexagon-musl-library-search-order.
+ifeq ($(BR2_hexagon),y)
+define OPENSSH_LINK_OWN_ARCHIVES
+	$(SED) 's:-lssh -lopenbsd-compat:libssh.a openbsd-compat/libopenbsd-compat.a:g' $(@D)/Makefile
+endef
+OPENSSH_POST_CONFIGURE_HOOKS += OPENSSH_LINK_OWN_ARCHIVES
+endif
+
 $(eval $(autotools-package))
