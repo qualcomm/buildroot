@@ -53,4 +53,9 @@ else
 FOOT_CONF_OPTS += -Dthemes=false
 endif
 
+# New clang warning about __COUNTER__, promoted to an error.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+FOOT_CFLAGS = $(TARGET_CFLAGS) -Wno-unknown-warning-option -Wno-c2y-extensions -Wno-unused-but-set-global
+endif
+
 $(eval $(meson-package))
