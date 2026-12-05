@@ -515,6 +515,24 @@ int main(int argc, char **argv)
 #endif
 	}
 
+#ifdef BR_CLANG_LD_SYSROOT
+	/* lld defines _GLOBAL_OFFSET_TABLE_ only if something refers to it
+	 * before LTO, while hexagon PIC code first names it during LTO code
+	 * generation. */
+	if (!compile_only) {
+		int lto = 0, shared = 0;
+
+		for (i = 1; i < argc; i++) {
+			if (!strncmp(argv[i], "-flto", strlen("-flto")))
+				lto = 1;
+			else if (!strcmp(argv[i], "-shared"))
+				shared = 1;
+		}
+		if (lto && shared)
+			*cur++ = "-Wl,-u,_GLOBAL_OFFSET_TABLE_";
+	}
+#endif
+
 	n_args = (cur - args);
 	if ((n_args + argc) > DEFAULT_MAX_ARGS) {
 		args = realloc(args, (n_args + argc) * sizeof(char *));
