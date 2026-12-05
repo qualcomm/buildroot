@@ -72,6 +72,14 @@ endif
 
 GIT_CONF_OPTS += CFLAGS="$(GIT_CFLAGS)"
 
+# git's builtins are all the same executable, installed into
+# /usr/libexec/git-core once per subcommand. Its default is to hardlink them,
+# but target-finalize's fix-rpath pass rewrites each binary in place with
+# patchelf, which replaces the file and so breaks every hardlink apart --
+# leaving ~180 full copies of a 3.4MB binary, about half a gigabyte. Ask git
+# for relative symlinks instead, which patchelf leaves alone.
+GIT_MAKE_OPTS += INSTALL_SYMLINKS=1
+
 GIT_INSTALL_TARGET_OPTS = $(GIT_MAKE_OPTS) DESTDIR=$(TARGET_DIR) install
 
 # assume yes for these tests, configure will bail out otherwise
