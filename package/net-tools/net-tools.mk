@@ -64,4 +64,13 @@ define NET_TOOLS_INSTALL_TARGET_CMDS
 	$(NET_TOOLS_INSTALL_MV_BINS)
 endef
 
+# Linux 7.x dropped the ROSE headers.
+ifeq ($(BR2_TOOLCHAIN_HEADERS_AT_LEAST_7_0),y)
+define NET_TOOLS_DISABLE_ROSE
+	$(SED) 's:\(HAVE_[A-Z]*ROSE\) 1:\1 0:' $(@D)/config.h
+	$(SED) '/^HAVE_[A-Z]*ROSE=/d' $(@D)/config.make
+endef
+NET_TOOLS_POST_CONFIGURE_HOOKS += NET_TOOLS_DISABLE_ROSE
+endif
+
 $(eval $(generic-package))
