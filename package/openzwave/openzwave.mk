@@ -59,4 +59,9 @@ define OPENZWAVE_INSTALL_TARGET_CMDS
 	rm -f $(TARGET_DIR)/usr/bin/ozw_config
 endef
 
+# clang rejects -std=c++11 when compiling the C sources.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+OPENZWAVE_MAKE_OPTS += DEBUG_CFLAGS="-fPIC" RELEASE_CFLAGS="-fPIC"
+endif
+
 $(eval $(generic-package))
