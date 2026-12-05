@@ -30,4 +30,10 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 PISTACHE_CXXFLAGS = $(TARGET_CXXFLAGS) -include exception -include iterator
 endif
 
+# musl needs libexecinfo for backtrace().
+ifeq ($(BR2_PACKAGE_LIBEXECINFO),y)
+PISTACHE_DEPENDENCIES += libexecinfo
+PISTACHE_LDFLAGS = $(TARGET_LDFLAGS) -lexecinfo
+endif
+
 $(eval $(meson-package))
