@@ -63,4 +63,10 @@ define BOINC_INSTALL_INIT_SYSV
 		$(TARGET_DIR)/etc/init.d/S99boinc-client
 endef
 
+# libXss users do not name libX11 themselves.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG)$(BR2_PACKAGE_XLIB_LIBXSCRNSAVER),yy)
+BOINC_MAKE_OPTS += LIBS="$(if $(BR2_PACKAGE_LIBEXECINFO),-lexecinfo) -lXss -lX11"
+BOINC_DEPENDENCIES += xlib_libX11 xlib_libXScrnSaver
+endif
+
 $(eval $(autotools-package))
