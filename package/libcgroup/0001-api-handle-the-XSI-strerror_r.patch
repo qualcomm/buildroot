@@ -1,0 +1,24 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] api: handle the XSI strerror_r
+
+Upstream: not yet submitted
+
+---
+--- a/src/api.c	2026-12-04 13:05:18.990673181 -0600
++++ b/src/api.c	2026-12-04 13:05:19.040673768 -0600
+@@ -4598,8 +4598,14 @@
+ {
+ 	int idx = code % ECGROUPNOTCOMPILED;
+ 
+-	if (code == ECGOTHER)
++	if (code == ECGOTHER) {
++#ifdef __GLIBC__
+ 		return strerror_r(cgroup_get_last_errno(), errtext, MAXLEN);
++#else
++		strerror_r(cgroup_get_last_errno(), errtext, MAXLEN);
++		return errtext;
++#endif
++	}
+ 
+ 	if (idx >= sizeof(cgroup_strerror_codes)/sizeof(cgroup_strerror_codes[0]))
+ 		return "Invalid error code";
