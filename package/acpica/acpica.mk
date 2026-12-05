@@ -12,8 +12,15 @@ ACPICA_LICENSE_FILES = LICENSE.BSD-3-Clause LICENSE.GPL-2.0-only
 ACPICA_DEPENDENCIES = host-bison host-flex
 HOST_ACPICA_DEPENDENCIES = host-bison host-flex
 
+# ACPICA's packed tables contain pointers, and Hexagon's loader cannot apply
+# misaligned relocations: see
+# toolchain_defects/hexagon-musl-unaligned-relative-reloc.
+ifeq ($(BR2_hexagon),y)
+ACPICA_HEXAGON_ENV = LDFLAGS="$(TARGET_LDFLAGS) -Wl,--no-pie"
+endif
+
 define ACPICA_BUILD_CMDS
-	$(TARGET_CONFIGURE_OPTS) $(MAKE) -C $(@D) \
+	$(TARGET_CONFIGURE_OPTS) $(ACPICA_HEXAGON_ENV) $(MAKE) -C $(@D) \
 		ACPI_HOST=_LINUX CC="$(TARGET_CC)" \
 		NOWERROR=TRUE \
 		all
