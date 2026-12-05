@@ -56,4 +56,9 @@ ifeq ($(BR2_TOOLCHAIN_HAS_LIBATOMIC),y)
 OGRE_CXXFLAGS += -latomic
 endif
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+OGRE_CXXFLAGS += -include cstdlib
+endif
+
 $(eval $(cmake-package))
