@@ -325,7 +325,7 @@ $(BUILD_DIR)/%/.stamp_staging_installed:
 	fi
 	@$(call MESSAGE,"Fixing libtool files")
 	for la in $$(find $(STAGING_DIR)/usr/lib* -name "*.la"); do \
-		cp -a "$${la}" "$${la}.fixed" && \
+		cp -a "$${la}" "$${la}.fixed.$$$$" && \
 		$(SED) "s:$(BASE_DIR):@BASE_DIR@:g" \
 			-e "s:$(STAGING_DIR):@STAGING_DIR@:g" \
 			$(if $(TOOLCHAIN_EXTERNAL_INSTALL_DIR),\
@@ -336,11 +336,11 @@ $(BUILD_DIR)/%/.stamp_staging_installed:
 				-e "s:@TOOLCHAIN_EXTERNAL_INSTALL_DIR@:$(TOOLCHAIN_EXTERNAL_INSTALL_DIR):g") \
 			-e "s:@STAGING_DIR@:$(STAGING_DIR):g" \
 			-e "s:@BASE_DIR@:$(BASE_DIR):g" \
-			"$${la}.fixed" && \
-		if cmp -s "$${la}" "$${la}.fixed"; then \
-			rm -f "$${la}.fixed"; \
+			"$${la}.fixed.$$$$" && \
+		if cmp -s "$${la}" "$${la}.fixed.$$$$"; then \
+			rm -f "$${la}.fixed.$$$$"; \
 		else \
-			mv "$${la}.fixed" "$${la}"; \
+			mv "$${la}.fixed.$$$$" "$${la}"; \
 		fi || exit 1; \
 	done
 	@$(call step_end,install-staging)
