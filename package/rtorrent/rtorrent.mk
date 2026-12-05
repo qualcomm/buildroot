@@ -12,4 +12,9 @@ RTORRENT_LICENSE = GPL-2.0
 RTORRENT_LICENSE_FILES = COPYING
 RTORRENT_CONF_OPTS = --disable-execinfo
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+RTORRENT_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include cstdlib"
+endif
+
 $(eval $(autotools-package))
