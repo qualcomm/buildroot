@@ -33,4 +33,9 @@ else
 LIBNFS_CONF_OPTS += --disable-pthread
 endif
 
+# clang's -Wcast-align is stricter than gcc's on strict-alignment targets.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBNFS_CONF_OPTS += --disable-werror
+endif
+
 $(eval $(autotools-package))
