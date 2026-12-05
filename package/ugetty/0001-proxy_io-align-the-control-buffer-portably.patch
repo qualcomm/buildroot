@@ -1,0 +1,20 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] proxy_io: align the control buffer portably
+
+Upstream: not yet submitted
+
+---
+--- a/src/proxy_io.c	2026-12-04 13:46:37.695386264 -0600
++++ b/src/proxy_io.c	2026-12-04 13:46:37.722386581 -0600
+@@ -76,7 +76,10 @@
+       .iov_len = 1,
+     }),
+     .msg_iovlen = 1,
+-    .msg_control = (alignas(struct cmsghdr) char[CMSG_SPACE(sizeof(int))]){0},
++    .msg_control = (union {
++      struct cmsghdr align;
++      char buf[CMSG_SPACE(sizeof(int))];
++    }){.buf = {0}}.buf,
+     .msg_controllen = CMSG_SPACE(sizeof(int)),
+     .msg_flags = 0,
+   }};
