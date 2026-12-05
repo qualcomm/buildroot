@@ -58,6 +58,12 @@ static char *predef_args[] = {
 	"--start-no-unused-arguments",
 	"-mllvm",
 	"-enable-pipeliner=false",
+	/* So does merging adjacent loads or stores of different types; see
+	 * toolchain_defects/hexagon-load-store-widening-tbaa. */
+	"-mllvm",
+	"-disable-load-widen",
+	"-mllvm",
+	"-disable-store-widen",
 	"--end-no-unused-arguments",
 #endif
 #ifdef BR_CLANG_CONFIG_FILE
@@ -539,6 +545,8 @@ int main(int argc, char **argv)
 		/* with LTO, code generation happens in the linker */
 		if (lto) {
 			*cur++ = "-Wl,-mllvm,-enable-pipeliner=false";
+			*cur++ = "-Wl,-mllvm,-disable-load-widen";
+			*cur++ = "-Wl,-mllvm,-disable-store-widen";
 		}
 	}
 #endif
