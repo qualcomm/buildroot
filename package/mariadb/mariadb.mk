@@ -169,5 +169,11 @@ define MARIADB_POST_STAGING_INSTALL
 endef
 MARIADB_POST_INSTALL_STAGING_HOOKS += MARIADB_POST_STAGING_INSTALL
 
+# The bundled wsrep-lib relies on headers that libc++ does not include
+# transitively (<sys/types.h>, <iterator>).
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+MARIADB_CONF_OPTS += -DWITH_WSREP=OFF
+endif
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))
