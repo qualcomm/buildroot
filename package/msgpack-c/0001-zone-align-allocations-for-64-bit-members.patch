@@ -1,0 +1,38 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] zone: align allocations for 64-bit members
+
+msgpack_object holds 64-bit integers and doubles, but zone allocations are
+only aligned to sizeof(void*). On a 32-bit target that requires 8-byte
+alignment for 64-bit accesses, unpacking raises SIGBUS.
+
+Also round up, not down, after msgpack_zone_malloc_expand(), which matters
+once the alignment exceeds the size of the chunk header.
+
+Upstream: not yet submitted
+
+---
+--- a/include/msgpack/zone.h	2026-12-05 03:57:44.601986919 -0600
++++ b/include/msgpack/zone.h	2026-12-05 03:57:44.633987296 -0600
+@@ -81,7 +81,10 @@
+ 
+ 
+ #ifndef MSGPACK_ZONE_ALIGN
+-#define MSGPACK_ZONE_ALIGN sizeof(void*)
++/* msgpack_object has 64-bit members, which some 32-bit targets require to be
++ * aligned more strictly than a pointer. */
++#define MSGPACK_ZONE_ALIGN \
++    (sizeof(uint64_t) > sizeof(void*) ? sizeof(uint64_t) : sizeof(void*))
+ #endif
+ 
+ MSGPACK_DLLEXPORT
+@@ -120,7 +123,9 @@
+     {
+         void* ptr = msgpack_zone_malloc_expand(zone, size + (MSGPACK_ZONE_ALIGN - 1));
+         if (ptr) {
+-            return (char*)((uintptr_t)(ptr) & ~(uintptr_t)(MSGPACK_ZONE_ALIGN - 1));
++            /* Round up: rounding down could point before the new chunk. */
++            return (char*)(((uintptr_t)(ptr) + (MSGPACK_ZONE_ALIGN - 1))
++                           & ~(uintptr_t)(MSGPACK_ZONE_ALIGN - 1));
+         }
+     }
+     return NULL;
