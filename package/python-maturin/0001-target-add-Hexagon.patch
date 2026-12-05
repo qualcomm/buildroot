@@ -1,0 +1,76 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] target: add Hexagon
+
+Upstream: not yet submitted
+
+---
+--- a/src/target/mod.rs	2026-12-04 16:14:01.062465325 -0600
++++ b/src/target/mod.rs	2026-12-04 16:14:01.095465701 -0600
+@@ -97,6 +97,7 @@
+     Sparc64,
+     Sparcv9,
+     LoongArch64,
++    Hexagon,
+ }
+ 
+ impl fmt::Display for Arch {
+@@ -122,6 +123,7 @@
+             Arch::Sparc64 => write!(f, "sparc64"),
+             Arch::Sparcv9 => write!(f, "sparcv9"),
+             Arch::LoongArch64 => write!(f, "loongarch64"),
++            Arch::Hexagon => write!(f, "hexagon"),
+         }
+     }
+ }
+@@ -147,6 +149,7 @@
+             Arch::Wasm32 => "wasm32",
+             Arch::S390X => "s390x",
+             Arch::LoongArch64 => "loongarch64",
++            Arch::Hexagon => "hexagon",
+         }
+     }
+ }
+@@ -173,6 +176,7 @@
+             Arch::Mips,
+             Arch::Sparc64,
+             Arch::LoongArch64,
++            Arch::Hexagon,
+         ],
+         Os::Windows => vec![Arch::X86, Arch::X86_64, Arch::Aarch64],
+         Os::Macos => vec![Arch::Aarch64, Arch::X86_64],
+@@ -320,6 +324,7 @@
+             Architecture::Sparc64 => Arch::Sparc64,
+             Architecture::Sparcv9 => Arch::Sparcv9,
+             Architecture::LoongArch64 => Arch::LoongArch64,
++            Architecture::Hexagon => Arch::Hexagon,
+             unsupported => bail!("The architecture {} is not supported", unsupported),
+         };
+ 
+@@ -404,6 +409,7 @@
+             Arch::Sparc64 => "sparc64",
+             Arch::Sparcv9 => "sparcv9",
+             Arch::LoongArch64 => "loongarch64",
++            Arch::Hexagon => "hexagon",
+         }
+     }
+ 
+@@ -504,7 +510,8 @@
+             | Arch::Mips
+             | Arch::Powerpc
+             | Arch::Sparc64
+-            | Arch::Sparcv9 => PlatformTag::Linux,
++            | Arch::Sparcv9
++            | Arch::Hexagon => PlatformTag::Linux,
+         }
+     }
+ 
+@@ -530,7 +537,8 @@
+             | Arch::Mipsel
+             | Arch::Mips
+             | Arch::Riscv32
+-            | Arch::Powerpc => 32,
++            | Arch::Powerpc
++            | Arch::Hexagon => 32,
+         }
+     }
+ 
