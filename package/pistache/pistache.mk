@@ -25,4 +25,9 @@ else
 PISTACHE_CONF_OPTS += -DPISTACHE_USE_SSL=false
 endif
 
+# Missing includes, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PISTACHE_CXXFLAGS = $(TARGET_CXXFLAGS) -include exception -include iterator
+endif
+
 $(eval $(meson-package))
