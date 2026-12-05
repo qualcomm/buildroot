@@ -395,4 +395,10 @@ endef
 
 QT5BASE_POST_INSTALL_STAGING_HOOKS += QT5_INSTALL_QT_CONF
 
+# Some example subprojects install the same file, and two qmake installs of it
+# can race ("Destination file exists").
+ifeq ($(BR2_PACKAGE_QT5BASE_EXAMPLES),y)
+QT5BASE_INSTALL_STAGING_OPTS = -j1 install
+endif
+
 $(eval $(qmake-package))
