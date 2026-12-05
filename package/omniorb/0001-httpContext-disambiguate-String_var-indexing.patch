@@ -1,0 +1,17 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] httpContext: disambiguate String_var indexing
+
+Upstream: not yet submitted
+
+---
+--- a/src/lib/omniORB/orbcore/http/httpContext.cc	2026-12-04 15:38:08.661640415 -0600
++++ b/src/lib/omniORB/orbcore/http/httpContext.cc	2026-12-04 15:38:08.689640742 -0600
+@@ -256,7 +256,7 @@
+   if (l < 0)
+     OMNIORB_THROW(MARSHAL, MARSHAL_InvalidBase64Data, CORBA::COMPLETED_NO);
+ 
+-  out[l] = '\0';
++  out[(CORBA::ULong)l] = '\0';
+   
+   len = (size_t)l;
+   return out._retn();
