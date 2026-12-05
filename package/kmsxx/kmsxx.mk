@@ -44,4 +44,9 @@ else
 KMSXX_CONF_OPTS += -Dutils=false
 endif
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+KMSXX_CXXFLAGS = $(TARGET_CXXFLAGS) -include cstdlib
+endif
+
 $(eval $(meson-package))
