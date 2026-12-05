@@ -31,4 +31,9 @@ define CAPS_INSTALL_TARGET_CMDS
 		DESTDIR=$(TARGET_DIR) install -C $(@D)
 endef
 
+# The sources use "register", which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+CAPS_MAKE_ENV += CFLAGS="$(TARGET_CXXFLAGS) -Wno-register"
+endif
+
 $(eval $(generic-package))
