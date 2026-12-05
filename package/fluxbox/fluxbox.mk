@@ -85,4 +85,9 @@ endef
 
 FLUXBOX_POST_INSTALL_TARGET_HOOKS += FLUXBOX_INSTALL_XSESSION_FILE
 
+# fluxbox uses std::auto_ptr and std::mem_fun, which C++17 removed.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+FLUXBOX_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -std=gnu++14 -include new -Wno-c++11-narrowing"
+endif
+
 $(eval $(autotools-package))
