@@ -175,5 +175,10 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 MARIADB_CONF_OPTS += -DWITH_WSREP=OFF
 endif
 
+# libmariadbd.so is linked from static archives that must therefore be PIC.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+MARIADB_CONF_OPTS += -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+endif
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))
