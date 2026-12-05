@@ -31,7 +31,7 @@ endif
 
 # "struct std::atomic_flag" has no member named "test"
 ifeq ($(BR2_TOOLCHAIN_GCC_AT_LEAST_11),y)
-LIVE555_CFLAGS += -std=c++20
+LIVE555_CXXSTD = -std=c++20
 else
 LIVE555_CFLAGS += -DNO_STD_LIB=1
 endif
@@ -54,7 +54,7 @@ endif
 define LIVE555_CONFIGURE_CMDS
 	echo 'COMPILE_OPTS = $$(INCLUDES) -I. -DSOCKLEN_T=socklen_t $(LIVE555_CFLAGS)' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
 	echo 'C_COMPILER = $(TARGET_CC)' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
-	echo 'CPLUSPLUS_COMPILER = $(TARGET_CXX)' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
+	echo 'CPLUSPLUS_COMPILER = $(TARGET_CXX) $(LIVE555_CXXSTD)' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
 
 	echo 'LINK = $(TARGET_CXX) -o' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
 	echo 'LINK_OPTS = -L. $(TARGET_LDFLAGS)' >> $(@D)/config.$(LIVE555_CONFIG_TARGET)
