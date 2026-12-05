@@ -11,4 +11,9 @@ LCDAPI_LICENSE_FILES = COPYING
 LCDAPI_AUTORECONF = YES
 LCDAPI_INSTALL_STAGING = YES
 
+# -Werror trips over a clang warning about "using namespace std".
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LCDAPI_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-error"
+endif
+
 $(eval $(autotools-package))
