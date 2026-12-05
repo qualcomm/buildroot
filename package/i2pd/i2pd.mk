@@ -58,4 +58,12 @@ define I2PD_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/i2pd.service
 endef
 
+# The toolchain is libc++; i2pd forces libstdc++ for clang.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define I2PD_NO_LIBSTDCXX
+	$(SED) '/-stdlib=libstdc++/d;/LIBRARIES "stdc++")/d' $(@D)/build/CMakeLists.txt
+endef
+I2PD_POST_PATCH_HOOKS += I2PD_NO_LIBSTDCXX
+endif
+
 $(eval $(cmake-package))
