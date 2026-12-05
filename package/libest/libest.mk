@@ -64,4 +64,9 @@ define LIBEST_INSTALL_PC
 endef
 LIBEST_POST_INSTALL_STAGING_HOOKS += LIBEST_INSTALL_PC
 
+# safeclib's compile-time bounds check rejects the BRSKI code under clang.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBEST_CONF_OPTS += --disable-brski
+endif
+
 $(eval $(autotools-package))
