@@ -71,6 +71,15 @@ while read f; do
 		continue
 	fi
 
+	# Only ELF files and static libraries can be target binaries. GNU
+	# readelf rejects anything else, but llvm-readelf also parses PE/COFF
+	# (Windows launcher stubs, and .ico files it mistakes for COFF) and
+	# reports a foreign machine.
+	case "$(head -c4 "${TARGET_DIR}/${f}" 2>/dev/null | od -An -tx1 | tr -d ' ')" in
+	7f454c46|213c6172) ;; # "\177ELF", "!<ar"
+	*) continue ;;
+	esac
+
 	# Get architecture using readelf. We pipe through 'head -1' so
 	# that when the file is a static library (.a), we only take
 	# into account the architecture of the first object file.
