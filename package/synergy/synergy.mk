@@ -36,4 +36,14 @@ define SYNERGY_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/bin/synergys $(TARGET_DIR)/usr/bin/synergys
 endef
 
+SYNERGY_CONF_OPTS += -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+# The tests need the gtest bundled here, which wants std::tr1.
+define SYNERGY_SKIP_TESTS
+	$(SED) '/^add_subdirectory(test)/d' $(@D)/src/CMakeLists.txt
+endef
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SYNERGY_POST_PATCH_HOOKS += SYNERGY_SKIP_TESTS
+endif
+
 $(eval $(cmake-package))
