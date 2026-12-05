@@ -15,4 +15,9 @@ EXEMPI_LICENSE = BSD-3-Clause
 EXEMPI_LICENSE_FILES = COPYING
 EXEMPI_CPE_ID_VALID = YES
 
+# Missing #include <new>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+EXEMPI_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include new -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION"
+endif
+
 $(eval $(autotools-package))
