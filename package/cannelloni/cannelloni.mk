@@ -17,4 +17,17 @@ else
 CANNELLONI_CONF_OPTS += -DSCTP_SUPPORT=OFF
 endif
 
+# -Werror trips over clang's variable-length-array extension warning.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+CANNELLONI_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -std=c++11 -Wno-unknown-warning-option -Wno-vla-cxx-extension"
+endif
+
+# -Werror trips over clang's variable-length-array extension warning.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define CANNELLONI_NO_WERROR
+	$(SED) 's/ -Werror")/")/' $(@D)/CMakeLists.txt
+endef
+CANNELLONI_POST_PATCH_HOOKS += CANNELLONI_NO_WERROR
+endif
+
 $(eval $(cmake-package))
