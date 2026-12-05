@@ -65,4 +65,9 @@ else
 LLAMA_CPP_CONF_OPTS += -DGGML_BLAS=OFF
 endif
 
+# The Vulkan backend needs a host glslc, which nothing here provides.
+ifeq ($(BR2_hexagon),y)
+LLAMA_CPP_CONF_OPTS += -DGGML_VULKAN=OFF
+endif
+
 $(eval $(cmake-package))
