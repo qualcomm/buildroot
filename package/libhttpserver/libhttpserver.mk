@@ -21,4 +21,12 @@ else
 LIBHTTPSERVER_CONF_ENV += ac_cv_header_gnutls_gnutls_h=no
 endif
 
+# configure.ac hardcodes libstdc++.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBHTTPSERVER_NO_LIBSTDCXX
+	$(SED) '/^AM_LDFLAGS="-lstdc++"/d' $(@D)/configure.ac
+endef
+LIBHTTPSERVER_POST_PATCH_HOOKS += LIBHTTPSERVER_NO_LIBSTDCXX
+endif
+
 $(eval $(autotools-package))
