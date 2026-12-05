@@ -22,4 +22,9 @@ else
 LIBFM_CONF_OPTS += --disable-exif
 endif
 
+# clang rejects a pointer conversion gcc only warns about.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBFM_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-pointer-types"
+endif
+
 $(eval $(autotools-package))
