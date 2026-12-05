@@ -49,4 +49,9 @@ ifeq ($(BR2_STATIC_LIBS),y)
 OPENAL_CONF_OPTS += -DLIBTYPE=STATIC
 endif
 
+# Missing #include <cstdlib>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+OPENAL_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include cstdlib"
+endif
+
 $(eval $(cmake-package))
