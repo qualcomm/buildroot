@@ -28,4 +28,9 @@ define URG_EXTRACT_CMDS
 	$(UNZIP) -d $(BUILD_DIR) $(URG_DL_DIR)/$(URG_SOURCE)
 endef
 
+# The sources still use std::auto_ptr.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+URG_CONF_ENV += CPPFLAGS="$(TARGET_CPPFLAGS) -D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR -include stdlib.h"
+endif
+
 $(eval $(autotools-package))
