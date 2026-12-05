@@ -136,4 +136,9 @@ define NTP_INSTALL_INIT_SYSV
 	$(NTP_INSTALL_INIT_SYSV_SNTP)
 endef
 
+# A bundled SNMP header trips -Werror=declaration-after-statement.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+NTP_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-error=declaration-after-statement"
+endif
+
 $(eval $(autotools-package))
