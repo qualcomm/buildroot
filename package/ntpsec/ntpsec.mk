@@ -88,4 +88,7 @@ define NTPSEC_USERS
 	ntp -1 ntp -1 * - - - ntpd user
 endef
 
+# The host link must not see the target's linker flags.
+NTPSEC_CONF_ENV += LDFLAGS="$(HOST_LDFLAGS)"
+
 $(eval $(waf-package))
