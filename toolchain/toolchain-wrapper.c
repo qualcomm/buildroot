@@ -30,6 +30,11 @@ static char ccache_path[PATH_MAX];
 #endif
 static char path[PATH_MAX];
 static char sysroot[PATH_MAX];
+#ifdef BR_CLANG_LD_SYSROOT
+/* clang's hexagon driver does not forward --sysroot to the linker, which
+ * lld needs to resolve absolute paths inside linker scripts. */
+static char ld_sysroot[PATH_MAX + sizeof("-Wl,--sysroot=")];
+#endif
 /* As would be defined by gcc:
  *   https://gcc.gnu.org/onlinedocs/cpp/Standard-Predefined-Macros.html
  * sizeof() on string literals includes the terminating \0. */
@@ -46,6 +51,9 @@ static char *predef_args[] = {
 #endif
 	path,
 	"--sysroot", sysroot,
+#ifdef BR_CLANG_LD_SYSROOT
+	ld_sysroot,
+#endif
 #ifdef BR_CLANG_CONFIG_FILE
 	BR_CLANG_CONFIG_FILE,
 #endif
@@ -347,6 +355,9 @@ int main(int argc, char **argv)
 		perror(__FILE__ ": overflow");
 		return 3;
 	}
+#ifdef BR_CLANG_LD_SYSROOT
+	snprintf(ld_sysroot, sizeof(ld_sysroot), "-Wl,--sysroot=%s", sysroot);
+#endif
 
 	cur = args = malloc(DEFAULT_MAX_ARGS * sizeof(char *));
 	if (args == NULL) {
