@@ -24,4 +24,9 @@ endef
 
 KYUA_POST_INSTALL_HOOKS += KYUA_INSTALL_CONFIG
 
+# kyua uses std::auto_ptr.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+KYUA_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -D_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR -include iterator"
+endif
+
 $(eval $(autotools-package))
