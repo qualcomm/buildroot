@@ -96,4 +96,9 @@ else
 DLIB_CONF_OPTS += -DDLIB_NO_GUI_SUPPORT=ON
 endif
 
+# Missing #include <atomic>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+DLIB_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include atomic"
+endif
+
 $(eval $(cmake-package))
