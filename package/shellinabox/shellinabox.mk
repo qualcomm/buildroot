@@ -30,4 +30,9 @@ ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
 SHELLINABOX_CONF_OPTS += --disable-utmp
 endif
 
+# musl declares login_tty() in utmp.h.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SHELLINABOX_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -include utmp.h"
+endif
+
 $(eval $(autotools-package))
