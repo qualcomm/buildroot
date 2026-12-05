@@ -1,0 +1,25 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] pmlist: store the expiration time as time_t
+
+Upstream: not yet submitted
+
+---
+--- a/linuxigd2/src/pmlist.h	2026-12-04 14:41:57.054270994 -0600
++++ b/linuxigd2/src/pmlist.h	2026-12-04 14:41:57.084271345 -0600
+@@ -27,6 +27,7 @@
+  
+ #ifndef _PMLIST_H_
+ #define _PMLIST_H_
++#include <time.h>
+ #include <arpa/inet.h>
+ 
+ #define DEST_LEN 100
+@@ -53,7 +54,7 @@
+     char m_PortMappingDescription[50];
+ 
+     int expirationEventId;
+-    long int expirationTime;
++    time_t expirationTime;
+ 
+     struct portMap* next;
+     struct portMap* prev;
