@@ -56,4 +56,12 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 GTKIOSTREAM_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -D_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION"
 endif
 
+# clang rejects reinterpret_cast of a null pointer constant of type nullptr_t.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define GTKIOSTREAM_FIX_NULL_CALLBACK
+	$(SED) 's/reinterpret_cast<GCallback>(NULL)/(GCallback)0/g' $(@D)/src/*.C
+endef
+GTKIOSTREAM_POST_PATCH_HOOKS += GTKIOSTREAM_FIX_NULL_CALLBACK
+endif
+
 $(eval $(autotools-package))
