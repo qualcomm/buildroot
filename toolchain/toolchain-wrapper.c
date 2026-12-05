@@ -533,6 +533,10 @@ int main(int argc, char **argv)
 	for (i = n_args; args[i]; i++) {
 		if (!strcmp(args[i], "-lstdc++"))
 			args[i] = "-lc++";
+		/* clang's hexagon driver ignores -rdynamic, which programs
+		 * loading plugins rely on. */
+		else if (!compile_only && !strcmp(args[i], "-rdynamic"))
+			args[i] = "-Wl,--export-dynamic";
 	}
 #endif
 
