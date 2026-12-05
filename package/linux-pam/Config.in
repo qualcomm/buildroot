@@ -16,6 +16,7 @@ if BR2_PACKAGE_LINUX_PAM
 
 config BR2_PACKAGE_LINUX_PAM_LASTLOG
 	bool "pam_lastlog.so"
+	depends on !BR2_TOOLCHAIN_USES_MUSL # logwtmp()
 	help
 	  Build pam_lastlog.so module.
 
