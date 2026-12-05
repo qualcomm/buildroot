@@ -24,4 +24,10 @@ define NORM_INSTALL_HEADERS
 endef
 NORM_POST_INSTALL_STAGING_HOOKS += NORM_INSTALL_HEADERS
 
+# The bundled Reed-Solomon code uses "register", which C++17 removed; gcc only
+# warns where clang errors.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+NORM_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-register"
+endif
+
 $(eval $(waf-package))
