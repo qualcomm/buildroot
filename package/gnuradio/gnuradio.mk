@@ -181,4 +181,7 @@ else
 GNURADIO_CONF_OPTS += -DENABLE_GR_ZEROMQ=OFF
 endif
 
+# pybind11 otherwise compares the host python's pointer size with the target's.
+GNURADIO_CONF_OPTS += -D_PYBIND11_CROSSCOMPILING=ON
+
 $(eval $(cmake-package))
