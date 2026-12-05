@@ -659,4 +659,10 @@ define FFMPEG_REMOVE_EXAMPLE_SRC_FILES
 endef
 FFMPEG_POST_INSTALL_TARGET_HOOKS += FFMPEG_REMOVE_EXAMPLE_SRC_FILES
 
+# musl declares ioctl() with an int request, and the Vulkan code assigns NULL
+# to 64-bit non-dispatchable handles.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+FFMPEG_CFLAGS += -Wno-incompatible-function-pointer-types -Wno-int-conversion
+endif
+
 $(eval $(autotools-package))
