@@ -1,0 +1,21 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] nlist: add Hexagon support
+
+Upstream: not yet submitted
+
+---
+--- a/src/local-elf.h	2026-12-04 12:09:38.719684267 -0600
++++ b/src/local-elf.h	2026-12-04 12:09:38.741684525 -0600
+@@ -106,6 +106,12 @@
+ #define ELF_TARG_CLASS	ELFCLASS64
+ #define ELF_TARG_DATA	ELFDATA2LSB
+ 
++#elif defined(__hexagon__)
++
++#define ELF_TARG_MACH	EM_QDSP6
++#define ELF_TARG_CLASS	ELFCLASS32
++#define ELF_TARG_DATA	ELFDATA2LSB
++
+ #elif defined(__hppa__)
+ 
+ #define ELF_TARG_MACH	EM_PARISC
