@@ -84,4 +84,10 @@ else
 LXC_CONF_OPTS += -Dinit-script=
 endif
 
+# init.lxc.static is C built with -fexceptions; see
+# toolchain_defects/hexagon-driver-ignores-unwindlib.
+ifeq ($(BR2_hexagon),y)
+LXC_LDFLAGS = $(TARGET_LDFLAGS) -lunwind
+endif
+
 $(eval $(meson-package))
