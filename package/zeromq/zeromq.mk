@@ -99,4 +99,9 @@ else
 ZEROMQ_CONF_OPTS += --disable-libunwind
 endif
 
+# openpgm's headers use "restrict", which is not a C++ keyword.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG)$(BR2_PACKAGE_ZEROMQ_PGM),yy)
+ZEROMQ_CONF_OPTS += CPPFLAGS="$(TARGET_CPPFLAGS) -Drestrict=__restrict__"
+endif
+
 $(eval $(autotools-package))
