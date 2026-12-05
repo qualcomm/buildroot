@@ -19,4 +19,9 @@ PERL_XML_LIBXML_CONF_OPTS = \
 	INC="-I $(STAGING_DIR)/usr/include/libxml2" \
 	NO_THREADS
 
+# clang rejects callbacks whose const qualification differs from libxml2's.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PERL_XML_LIBXML_CONF_OPTS += CCFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-function-pointer-types"
+endif
+
 $(eval $(perl-package))
