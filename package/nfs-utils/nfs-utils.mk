@@ -126,5 +126,10 @@ define HOST_NFS_UTILS_INSTALL_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/tools/rpcgen/rpcgen $(HOST_DIR)/bin/rpcgen
 endef
 
+# -Werror=strict-prototypes trips over declarations that gcc accepts.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+NFS_UTILS_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-strict-prototypes"
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
