@@ -1,0 +1,17 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] Queue: lock the condition from const members
+
+Upstream: not yet submitted
+
+---
+--- a/ibrcommon/thread/Queue.h	2026-12-04 13:55:58.070796901 -0600
++++ b/ibrcommon/thread/Queue.h	2026-12-04 13:55:58.106797313 -0600
+@@ -73,7 +73,7 @@
+ 	template <class T>
+ 	class Queue
+ 	{
+-		ibrcommon::Conditional _cond;
++		mutable ibrcommon::Conditional _cond;
+ 		std::queue<T> _queue;
+ 		ibrcommon::Semaphore _sem;
+ 		bool _limit;
