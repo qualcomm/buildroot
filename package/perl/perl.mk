@@ -91,6 +91,18 @@ PERL_CONF_OPTS = \
 	-Dosvers=$(LINUX_VERSION) \
 	-Dperladmin=root
 
+# perl-cross assumes glibc's "LC_CTYPE=...;LC_NUMERIC=..." form of a mixed
+# LC_ALL string; musl returns the values alone, in category order, and perl
+# panics at startup.
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+PERL_CONF_OPTS += \
+	-Dd_perl_lc_all_uses_name_value_pairs=undef \
+	-Dd_perl_lc_all_separator=define \
+	-Dperl_lc_all_separator='";"' \
+	-Dd_perl_lc_all_category_positions_init=define \
+	-Dperl_lc_all_category_positions_init='{ 0, 1, 2, 3, 4, 5 }'
+endif
+
 ifeq ($(shell expr $(PERL_VERSION_MAJOR) % 2), 1)
 PERL_CONF_OPTS += -Dusedevel
 endif
