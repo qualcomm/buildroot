@@ -1,0 +1,17 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] svdrp: pass a null address explicitly
+
+Upstream: not yet submitted
+
+---
+--- a/svdrp.c	2026-12-04 14:13:14.371077039 -0600
++++ b/svdrp.c	2026-12-04 14:13:14.397077347 -0600
+@@ -73,7 +73,7 @@
+ 
+ cIpAddress::cIpAddress(void)
+ {
+-  Set(INADDR_ANY, 0);
++  Set((const char *)NULL, 0);
+ }
+ 
+ cIpAddress::cIpAddress(const char *Address, int Port)
