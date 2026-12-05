@@ -11,6 +11,14 @@ IBM_SW_TPM2_LICENSE = BSD-3-Clause
 IBM_SW_TPM2_LICENSE_FILES = LICENSE
 IBM_SW_TPM2_DEPENDENCIES = openssl
 
+# New clang warning, promoted to an error by -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define IBM_SW_TPM2_NO_WERROR
+	$(SED) 's/-Werror -Wsign-compare/-Wsign-compare/' $(@D)/src/makefile
+endef
+IBM_SW_TPM2_POST_PATCH_HOOKS += IBM_SW_TPM2_NO_WERROR
+endif
+
 define IBM_SW_TPM2_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D)/src $(TARGET_CONFIGURE_OPTS)
 endef
