@@ -56,12 +56,33 @@ endif
 
 # We have to override LD, because an external multilib toolchain ld is not
 # wrapped to provide the required sysroot options.
+#
+# -fno-strict-aliasing -fwrapv: perl's own Configure adds both to ccflags,
+# because the interpreter is knowingly not strict-aliasing-clean and relies on
+# wrapping signed overflow. Passing -Dccflags= here *replaces* Configure's
+# value rather than adding to it, so those flags were being silently dropped
+# for the target build (the host build, which does not override ccflags, keeps
+# them -- compare "-fwrapv -fno-strict-aliasing" on host compile lines).
+#
+# The consequence is not subtle: at -O2 the resulting perl segfaults on
+# "require" of almost any module. Bisected to DeadStoreElimination on
+# Perl_sv_kill_backrefs() in sv.c, which is a legitimate transform once TBAA is
+# allowed to assume perl's type-punned SV accesses do not alias. This is not
+# hexagon-specific -- every architecture buildroot builds perl for is affected;
+# hexagon just happened to turn it into a hard crash.
+#
+# -D_GNU_SOURCE: perl's Configure probes for memrchr(), setresuid() and
+# setresgid() with a link test, so on musl it sets d_memrchr/d_setresuid/
+# d_setresgid because the symbols exist -- but musl only *declares* them under
+# _GNU_SOURCE, which Configure enables only when it recognises glibc. The
+# result is a call to an undeclared function, which clang >= 15 rejects
+# outright (implicit function declarations are an error in C99 and later).
 PERL_CONF_OPTS = \
 	--target=$(GNU_TARGET_NAME) \
 	--target-tools-prefix=$(TARGET_CROSS) \
 	--prefix=/usr \
 	-Dld="$(TARGET_CC)" \
-	-Dccflags="$(TARGET_CFLAGS)" \
+	-Dccflags="$(TARGET_CFLAGS) -D_GNU_SOURCE -fno-strict-aliasing -fwrapv" \
 	-Dldflags="$(TARGET_LDFLAGS) -lm $(TARGET_NLS_LIBS)" \
 	-Dmydomain="" \
 	-Dmyhostname="noname" \
