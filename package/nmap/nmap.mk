@@ -84,4 +84,13 @@ endef
 NMAP_POST_INSTALL_TARGET_HOOKS += NMAP_INSTALL_NCAT_SYMLINK
 endif
 
+# libdnet's PF_PACKET probe uses a GCC nested function.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define NMAP_FIX_PF_PACKET_PROBE
+	$(SED) 's/int foo() { return ETH_P_ALL; }/int foo = ETH_P_ALL; (void)foo;/' \
+		$(@D)/libdnet-stripped/configure
+endef
+NMAP_POST_PATCH_HOOKS += NMAP_FIX_PF_PACKET_PROBE
+endif
+
 $(eval $(autotools-package))
