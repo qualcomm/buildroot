@@ -61,4 +61,9 @@ ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 ZMQPP_MAKE_OPTS += CXXFLAGS="$(TARGET_CXXFLAGS) -include exception -include iterator"
 endif
 
+# llvm-ar does not implement the "f" modifier.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ZMQPP_MAKE_OPTS += AR_EXTRA=cr
+endif
+
 $(eval $(generic-package))
