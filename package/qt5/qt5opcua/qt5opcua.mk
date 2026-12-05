@@ -16,4 +16,7 @@ ifeq ($(BR2_PACKAGE_MBEDTLS),y)
 QT5OPCUA_DEPENDENCIES += mbedtls
 endif
 
+# The bundled open62541 does not build against mbedTLS 3.
+QT5OPCUA_CONF_OPTS += -- -no-feature-mbedtls
+
 $(eval $(qmake-package))
