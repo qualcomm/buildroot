@@ -61,4 +61,9 @@ endif
 
 LIBMODSECURITY_CONF_OPTS += CXXFLAGS="$(LIBMODSECURITY_CXXFLAGS)"
 
+# Missing includes, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBMODSECURITY_CXXFLAGS += -include cstdlib -include mutex
+endif
+
 $(eval $(autotools-package))
