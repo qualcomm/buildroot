@@ -70,4 +70,9 @@ ifeq ($(BR2_hexagon),y)
 LLAMA_CPP_CONF_OPTS += -DGGML_VULKAN=OFF
 endif
 
+# Missing includes, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LLAMA_CPP_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include cstdlib -include cerrno -include algorithm -include new"
+endif
+
 $(eval $(cmake-package))
