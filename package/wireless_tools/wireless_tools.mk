@@ -48,4 +48,12 @@ define WIRELESS_TOOLS_INSTALL_TARGET_CMDS
 		$(INSTALL) -D -m 755 $(@D)/ifrename $(TARGET_DIR)/sbin/ifrename)
 endef
 
+# musl declares basename() only in <libgen.h>.
+ifeq ($(BR2_TOOLCHAIN_USES_MUSL),y)
+define WIRELESS_TOOLS_INCLUDE_LIBGEN
+	$(SED) '/#include "iwlib.h"/a #include <libgen.h>' $(@D)/ifrename.c
+endef
+WIRELESS_TOOLS_POST_PATCH_HOOKS += WIRELESS_TOOLS_INCLUDE_LIBGEN
+endif
+
 $(eval $(generic-package))
