@@ -11,4 +11,9 @@ XDRIVER_XF86_VIDEO_VOODOO_LICENSE = MIT
 XDRIVER_XF86_VIDEO_VOODOO_LICENSE_FILES = COPYING
 XDRIVER_XF86_VIDEO_VOODOO_DEPENDENCIES = xserver_xorg-server xorgproto
 
+# CARD32 is unsigned long here, which differs in name from uint32_t.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+XDRIVER_XF86_VIDEO_VOODOO_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-pointer-types"
+endif
+
 $(eval $(autotools-package))
