@@ -16,4 +16,13 @@ LIBODB_MYSQL_CONF_ENV = \
 	CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++11" \
 	LIBS=`$(STAGING_DIR)/usr/bin/mysql_config --libs`
 
+# The package's top-level "version" file shadows the C++ <version> header.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBODB_MYSQL_RENAME_VERSION_FILE
+	mv $(@D)/version $(@D)/version.txt
+	$(SED) '/^dist_doc_DATA/s/ version$$/ version.txt/' $(@D)/Makefile
+endef
+LIBODB_MYSQL_POST_CONFIGURE_HOOKS += LIBODB_MYSQL_RENAME_VERSION_FILE
+endif
+
 $(eval $(autotools-package))
