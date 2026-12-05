@@ -45,4 +45,12 @@ define LIBCLI_INSTALL_TARGET_CMDS
 		$(LIBCLI_MAKE_ARGS) DESTDIR=$(TARGET_DIR) PREFIX=/usr install
 endef
 
+# -Werror trips over warnings that only clang emits.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBCLI_NO_WERROR
+	$(SED) 's/ -Werror / /' $(@D)/Makefile
+endef
+LIBCLI_POST_PATCH_HOOKS += LIBCLI_NO_WERROR
+endif
+
 $(eval $(generic-package))
