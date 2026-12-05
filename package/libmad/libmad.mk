@@ -44,4 +44,14 @@ LIBMAD_CONF_OPTS = \
 	--$(if $(BR2_PACKAGE_LIBMAD_ASO),enable,disable)-aso \
 	--$(if $(BR2_PACKAGE_LIBMAD_STRICT_ISO),enable,disable)-strict-iso
 
+# configure.ac passes GCC-only optimizer switches that clang rejects.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define LIBMAD_DROP_GCC_ONLY_FLAGS
+	$(SED) '/optimize -f\(force-addr\|thread-jumps\|cse-follow-jumps\|cse-skip-blocks\|regmove\)"/d' \
+		-e '/optimize="$$optimize -f\(force-addr\|thread-jumps\|cse-follow-jumps\|cse-skip-blocks\|regmove\)"/d' \
+		$(@D)/configure.ac
+endef
+LIBMAD_POST_PATCH_HOOKS += LIBMAD_DROP_GCC_ONLY_FLAGS
+endif
+
 $(eval $(autotools-package))
