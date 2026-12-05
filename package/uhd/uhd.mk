@@ -137,4 +137,9 @@ else
 UHD_CONF_OPTS += -DENABLE_X300=OFF
 endif
 
+# Missing #include <atomic>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+UHD_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include atomic"
+endif
+
 $(eval $(cmake-package))
