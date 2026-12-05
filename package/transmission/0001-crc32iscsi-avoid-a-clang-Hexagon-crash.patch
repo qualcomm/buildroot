@@ -1,0 +1,19 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] crc32iscsi: avoid a clang Hexagon crash
+
+Upstream: not yet submitted
+
+---
+--- a/third-party/madler-crcany/crc32iscsi.c	2026-12-04 16:59:08.786950190 -0600
++++ b/third-party/madler-crcany/crc32iscsi.c	2026-12-04 16:59:08.849950936 -0600
+@@ -15,6 +15,10 @@
+     return crc;
+ }
+ 
++#if defined(__clang__) && defined(__hexagon__)
++/* clang's Hexagon loop idiom pass asserts on this reflected CRC loop */
++__attribute__((optnone))
++#endif
+ uint32_t crc32iscsi_rem(uint32_t crc, unsigned val, unsigned bits) {
+     crc = ~crc;
+     val &= (1U << bits) - 1;
