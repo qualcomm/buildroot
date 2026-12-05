@@ -17,4 +17,9 @@ TBB_CONF_OPTS = \
 	-DTBB_STRICT=OFF \
 	-DTBB_TEST=OFF
 
+# Missing #include <algorithm>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+TBB_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include algorithm"
+endif
+
 $(eval $(cmake-package))
