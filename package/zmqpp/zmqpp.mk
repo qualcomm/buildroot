@@ -56,4 +56,9 @@ define ZMQPP_INSTALL_STAGING_CMDS
 		$(ZMQPP_MAKE_OPTS) DESTDIR=$(STAGING_DIR) install -C $(@D)
 endef
 
+# Missing includes, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+ZMQPP_MAKE_OPTS += CXXFLAGS="$(TARGET_CXXFLAGS) -include exception -include iterator"
+endif
+
 $(eval $(generic-package))
