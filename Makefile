@@ -726,9 +726,10 @@ $(TARGETS_ROOTFS): target-finalize
 # Avoid the rootfs name leaking down the dependency chain
 target-finalize: ROOTFS=
 
-TARGET_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list.txt))
-HOST_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list-host.txt))
-STAGING_DIR_FILES_LISTS = $(sort $(wildcard $(BUILD_DIR)/*/.files-list-staging.txt))
+# Concatenate the per-package files lists named $(1) into $(BUILD_DIR)/$(2).
+# With thousands of packages, their paths do not fit on one command line.
+concat-files-lists = find $(BUILD_DIR) -mindepth 2 -maxdepth 2 -name $(1) -print0 | \
+	LC_ALL=C sort -z | xargs -0 -r cat > $(BUILD_DIR)/$(2)
 
 .PHONY: host-finalize
 host-finalize: $(PACKAGES) $(HOST_DIR) $(HOST_DIR_SYMLINK)
@@ -818,12 +819,9 @@ endif
 		@$(call MESSAGE,"Copying overlay $(d)")$(sep) \
 		$(Q)$(call SYSTEM_RSYNC,$(d),$(TARGET_DIR))$(sep))
 
-	$(Q)$(if $(TARGET_DIR_FILES_LISTS), \
-		cat $(TARGET_DIR_FILES_LISTS)) > $(BUILD_DIR)/packages-file-list.txt
-	$(Q)$(if $(HOST_DIR_FILES_LISTS), \
-		cat $(HOST_DIR_FILES_LISTS)) > $(BUILD_DIR)/packages-file-list-host.txt
-	$(Q)$(if $(STAGING_DIR_FILES_LISTS), \
-		cat $(STAGING_DIR_FILES_LISTS)) > $(BUILD_DIR)/packages-file-list-staging.txt
+	$(Q)$(call concat-files-lists,.files-list.txt,packages-file-list.txt)
+	$(Q)$(call concat-files-lists,.files-list-host.txt,packages-file-list-host.txt)
+	$(Q)$(call concat-files-lists,.files-list-staging.txt,packages-file-list-staging.txt)
 
 	$(foreach s, $(call qstrip,$(BR2_ROOTFS_POST_BUILD_SCRIPT)), \
 		@$(call MESSAGE,"Executing post-build script $(s)")$(sep) \
