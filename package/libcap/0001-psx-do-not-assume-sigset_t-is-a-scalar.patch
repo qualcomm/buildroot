@@ -1,0 +1,20 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] psx: do not assume sigset_t is a scalar
+
+Upstream: not yet submitted
+
+---
+--- a/psx/psx_calls.c	2026-12-04 12:29:12.760411631 -0600
++++ b/psx/psx_calls.c	2026-12-04 12:29:12.804412148 -0600
+@@ -155,8 +155,10 @@
+ 
+ #else /* ndef _NSIG_WORDS */
+ 
++/* sigset_t need not be a scalar (musl declares a struct). */
+ #define _psx_sigaddset(pmask, signo) \
+-    *(pmask) |= 1UL << (signo-1)
++    ((unsigned long *)(pmask))[(signo-1)/(8*sizeof(long))] |= \
++	1UL << ((signo-1)%(8*sizeof(long)))
+ 
+ #endif /* def _NSIG_WORDS */
+ 
