@@ -25,4 +25,9 @@ endif
 
 LIBGEOS_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(LIBGEOS_CXXFLAGS)"
 
+# Missing #include <type_traits>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBGEOS_CXXFLAGS += -include type_traits -include algorithm
+endif
+
 $(eval $(cmake-package))
