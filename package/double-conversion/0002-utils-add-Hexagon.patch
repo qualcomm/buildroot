@@ -1,0 +1,16 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] utils: add Hexagon to the supported architectures
+
+Upstream: not yet submitted
+
+---
+--- a/double-conversion/utils.h	2026-12-04 13:55:21.315376300 -0600
++++ b/double-conversion/utils.h	2026-12-04 13:55:21.334376517 -0600
+@@ -150,6 +150,7 @@
+     defined(__riscv) || defined(__e2k__) || \
+     defined(__or1k__) || defined(__arc__) || defined(__ARC64__) || \
+     defined(__microblaze__) || defined(__XTENSA__) || \
++    defined(__hexagon__) || \
+     defined(__EMSCRIPTEN__) || defined(__wasm32__)
+ #define DOUBLE_CONVERSION_CORRECT_DOUBLE_OPERATIONS 1
+ #elif defined(__mc68000__) || \
