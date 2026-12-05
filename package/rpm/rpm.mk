@@ -122,4 +122,10 @@ RPM_CONF_ENV = \
 	ac_cv_prog_cc_c99='-std=gnu99' \
 	LIBS=$(TARGET_NLS_LIBS)
 
+# musl only declares basename() in libgen.h, which the configure probe cannot
+# see.
+RPM_CONF_ENV += ac_cv_func_basename=yes CFLAGS="$(TARGET_CFLAGS) -include libgen.h"
+
+RPM_CONF_ENV += ac_cv_func_dirname=yes
+
 $(eval $(autotools-package))
