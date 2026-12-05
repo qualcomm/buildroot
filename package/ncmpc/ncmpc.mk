@@ -38,4 +38,9 @@ else
 NCMPC_CONF_OPTS += -Dregex=disabled
 endif
 
+# Missing #include <algorithm>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+NCMPC_CXXFLAGS = $(TARGET_CXXFLAGS) -include algorithm
+endif
+
 $(eval $(meson-package))
