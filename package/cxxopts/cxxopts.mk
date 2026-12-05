@@ -12,4 +12,9 @@ CXXOPTS_LICENSE_FILES = LICENSE
 CXXOPTS_INSTALL_STAGING = YES
 CXXOPTS_INSTALL_TARGET = NO
 
+# The bundled test suite relies on transitive includes that libc++ lacks.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+CXXOPTS_CONF_OPTS += -DCXXOPTS_BUILD_TESTS=OFF
+endif
+
 $(eval $(cmake-package))
