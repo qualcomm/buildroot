@@ -16,4 +16,9 @@ SYSREPO_CPP_CONF_OPTS += \
 	-DWITH_DOCS=OFF \
 	-DWITH_EXAMPLES=OFF
 
+# Missing includes, and a narrowing conversion that only clang rejects.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SYSREPO_CPP_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include exception -Wno-c++11-narrowing"
+endif
+
 $(eval $(cmake-package))
