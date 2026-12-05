@@ -102,4 +102,10 @@ define SANE_BACKENDS_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/saned@.service
 endef
 
+# Missing includes, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+SANE_BACKENDS_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -include libgen.h" \
+	CXXFLAGS="$(TARGET_CXXFLAGS) -include exception -include iterator"
+endif
+
 $(eval $(autotools-package))
