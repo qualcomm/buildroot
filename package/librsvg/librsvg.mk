@@ -30,5 +30,18 @@ else
 LIBRSVG_CONF_OPTS += --disable-introspection
 endif
 
+# Rust on Hexagon needs libunwind, and the old vendored getrandom asks musl for
+# open64, which no longer exists.
+ifeq ($(BR2_hexagon),y)
+LIBRSVG_CONF_ENV += LIBS="$(TARGET_NLS_LIBS) -lunwind"
+define LIBRSVG_GETRANDOM_NO_OPEN64
+	for d in $(@D)/vendor/getrandom $(@D)/vendor/getrandom-0.1.16; do \
+		$(SED) 's/use libc::open64 as open;/use libc::open;/' $$d/src/util_libc.rs && \
+		$(SED) 's/"files":{[^}]*}/"files":{}/' $$d/.cargo-checksum.json || exit 1; \
+	done
+endef
+LIBRSVG_POST_PATCH_HOOKS += LIBRSVG_GETRANDOM_NO_OPEN64
+endif
+
 $(eval $(autotools-package))
 $(eval $(host-autotools-package))
