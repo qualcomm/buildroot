@@ -73,10 +73,18 @@ define HOST_CMAKE_INSTALL_CMDS
 endef
 
 define CMAKE_REMOVE_EXTRA_DATA
-	rm $(TARGET_DIR)/usr/bin/{cmake,cpack}
 	rm -fr $(TARGET_DIR)/usr/share/cmake-$(CMAKE_VERSION_MAJOR)/{completions,editors}
 	rm -fr $(TARGET_DIR)/usr/share/cmake-$(CMAKE_VERSION_MAJOR)/{Help,include}
 endef
+
+# Only ctest is useful on a target that cannot build software; drop the
+# generators unless the user asked to keep them.
+ifneq ($(BR2_PACKAGE_CMAKE_TARGET_CMAKE),y)
+define CMAKE_REMOVE_CMAKE_BINARY
+	rm -f $(TARGET_DIR)/usr/bin/cmake $(TARGET_DIR)/usr/bin/cpack
+endef
+CMAKE_POST_INSTALL_TARGET_HOOKS += CMAKE_REMOVE_CMAKE_BINARY
+endif
 
 define CMAKE_INSTALL_CTEST_CFG_FILE
 	$(INSTALL) -m 0644 -D $(@D)/Modules/CMake.cmake \

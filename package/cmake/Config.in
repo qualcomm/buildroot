@@ -11,6 +11,18 @@ config BR2_PACKAGE_CMAKE_ARCH_SUPPORTS
 config BR2_PACKAGE_CMAKE
 	bool
 
+config BR2_PACKAGE_CMAKE_TARGET_CMAKE
+	bool "cmake"
+	depends on BR2_PACKAGE_CMAKE_CTEST
+	help
+	  Keep the cmake and cpack binaries on the target instead of
+	  removing them and shipping only ctest.
+
+	  This is only useful on a target that builds software itself,
+	  which additionally needs a compiler, a linker and the C/C++
+	  development files installed -- cmake on its own cannot
+	  configure a project without them.
+
 config BR2_PACKAGE_CMAKE_CTEST
 	bool "ctest"
 	depends on BR2_PACKAGE_CMAKE_ARCH_SUPPORTS
