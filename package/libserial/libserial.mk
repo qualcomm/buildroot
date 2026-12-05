@@ -18,4 +18,9 @@ LIBSERIAL_CONF_OPTS = \
 	--disable-tests \
 	--without-python
 
+# Missing #include <type_traits>, which libc++ does not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBSERIAL_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -include type_traits"
+endif
+
 $(eval $(autotools-package))
