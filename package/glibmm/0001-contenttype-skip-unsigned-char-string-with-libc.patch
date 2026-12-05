@@ -1,0 +1,24 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] contenttype: skip the unsigned char string overload with libc++
+
+Upstream: not yet submitted
+
+---
+--- a/gio/giomm/contenttype.cc	2026-12-04 12:38:34.555962254 -0600
++++ b/gio/giomm/contenttype.cc	2026-12-04 12:38:34.572962449 -0600
+@@ -84,6 +84,7 @@
+     g_content_type_from_mime_type(mime_type.c_str()));
+ }
+ 
++#ifndef _LIBCPP_VERSION // libc++ has no std::char_traits<unsigned char>
+ Glib::ustring
+ content_type_guess(
+   const std::string& filename, const std::basic_string<guchar>& data, bool& result_uncertain)
+@@ -94,6 +95,7 @@
+   result_uncertain = c_result_uncertain;
+   return Glib::convert_return_gchar_ptr_to_ustring(cresult);
+ }
++#endif
+ 
+ Glib::ustring
+ content_type_guess(
