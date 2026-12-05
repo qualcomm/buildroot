@@ -44,6 +44,11 @@ QT5BASE_CONFIGURE_OPTS += -no-optimize-debug
 QT5BASE_CFLAGS = $(TARGET_CFLAGS)
 QT5BASE_CXXFLAGS = $(TARGET_CXXFLAGS)
 
+# libc++ does not provide std::free through other headers.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+QT5BASE_CXXFLAGS += -include cstdlib
+endif
+
 ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_90620),y)
 QT5BASE_CFLAGS += -O0
 QT5BASE_CXXFLAGS += -O0
