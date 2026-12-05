@@ -506,4 +506,9 @@ else
 GST1_PLUGINS_GOOD_CONF_OPTS += -Dbz2=disabled
 endif
 
+# musl declares ioctl() with an int request.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+GST1_PLUGINS_GOOD_CFLAGS += -Wno-incompatible-function-pointer-types
+endif
+
 $(eval $(meson-package))
