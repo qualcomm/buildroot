@@ -58,4 +58,9 @@ define LIRC_TOOLS_INSTALL_INIT_SYSV
 		$(TARGET_DIR)/etc/init.d/S25lircd
 endef
 
+# pthread_t is a pointer type on musl; mplay.c assigns integers to it.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIRC_TOOLS_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-error=int-conversion"
+endif
+
 $(eval $(autotools-package))
