@@ -60,6 +60,12 @@ LIBNSS_BUILD_VARS = \
 	NSS_ENABLE_WERROR=0 \
 	FREEBL_NO_DEPEND=1
 
+# coreconf derives warning flags from the target compiler but also applies
+# them to nsinstall, which is built with the host gcc.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBNSS_BUILD_VARS += WARNING_CFLAGS=-Wall
+endif
+
 ifeq ($(BR2_POWERPC_CPU_HAS_ALTIVEC),)
 # Disable Altivec if not supported
 LIBNSS_BUILD_VARS += NSS_DISABLE_ALTIVEC=1
