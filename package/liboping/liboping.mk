@@ -20,4 +20,9 @@ else
 LIBOPING_CONF_OPTS += --without-ncurses
 endif
 
+# New clang warning, promoted to an error by -Werror.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBOPING_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-unknown-warning-option -Wno-unused-but-set-global"
+endif
+
 $(eval $(autotools-package))
