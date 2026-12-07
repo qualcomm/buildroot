@@ -104,9 +104,11 @@ define CUPS_FILTERS_INSTALL_INIT_SYSTEMD
 		$(TARGET_DIR)/usr/lib/systemd/system/cups-browsed.service
 endef
 
-# The sources use dynamic exception specifications, removed in C++17.
+# The sources use dynamic exception specifications, removed in C++17, and
+# configure.ac appends -std=c++17 to CXXFLAGS whatever is passed in, so clang
+# has to be told to accept them instead of the language mode being lowered.
 ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
-CUPS_FILTERS_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -std=c++14"
+CUPS_FILTERS_CONF_ENV += CXXFLAGS="$(TARGET_CXXFLAGS) -Wno-dynamic-exception-spec"
 endif
 
 $(eval $(autotools-package))
