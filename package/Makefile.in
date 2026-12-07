@@ -350,6 +350,13 @@ TARGET_CONFIGURE_OPTS += \
 	sv_cv_stack_direction_msg="grows down"
 endif
 
+# Autoconf 2.72 selects -std=gnu23 as soon as the compiler accepts it, and a lot
+# of old packages (K&R definitions, "bool" as a type name...) do not build
+# with it. Keep the compiler's default language mode.
+ifeq ($(BR2_hexagon),y)
+TARGET_CONFIGURE_OPTS += ac_cv_prog_cc_c23=no
+endif
+
 HOST_MAKE_ENV = \
 	GIT_DIR=. \
 	PATH=$(BR_PATH) \
