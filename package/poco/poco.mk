@@ -52,6 +52,11 @@ POCO_CONF_OPTS = \
 	-DENABLE_ZIP=$(if $(BR2_PACKAGE_POCO_ZIP),ON,OFF) \
 	-DPOCO_UNBUNDLED=ON
 
+# The Apache connector is built whenever apache is installed, and its
+# "module AP_MODULE_DECLARE_DATA ..." declaration is parsed by clang as a C++
+# module declaration.
+POCO_CONF_OPTS += -DENABLE_APACHECONNECTOR=OFF
+
 # POCO_NO_FPENVIRONMENT and POCO_NO_WSTRING are plain preprocessor
 # defines, not CMake options, so they have to be passed as compiler flags.
 POCO_CXXFLAGS = $(TARGET_CXXFLAGS)
