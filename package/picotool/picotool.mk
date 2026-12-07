@@ -15,9 +15,10 @@ PICOTOOL_DEPENDENCIES = libusb pico-sdk
 HOST_PICOTOOL_CONF_OPTS = -DPICO_SDK_PATH=$(HOST_DIR)/share/pico-sdk
 HOST_PICOTOOL_DEPENDENCIES = host-libusb host-pico-sdk
 
-# Missing #include <iterator>, which libc++ does not pull in transitively.
+# Missing #include <iterator> and <ctime>, which libc++ does not pull in
+# transitively.
 ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
-PICOTOOL_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include iterator"
+PICOTOOL_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) -include iterator -include ctime"
 endif
 
 $(eval $(cmake-package))
