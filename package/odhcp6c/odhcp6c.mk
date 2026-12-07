@@ -25,6 +25,7 @@ endif
 
 define ODHCP6C_NO_WERROR
 	$(SED) '/ PRIVATE -Werror)$$/d' $(@D)/CMakeLists.txt
+	$(SED) '/ PRIVATE -Werror=format-nonliteral)$$/d' $(@D)/CMakeLists.txt
 endef
 ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
 ODHCP6C_POST_PATCH_HOOKS += ODHCP6C_NO_WERROR
