@@ -1,0 +1,18 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] convolver: include <cstdlib>
+
+Upstream: not yet submitted
+
+libc++ does not include <cstdlib> transitively.
+
+---
+--- a/FFTConvolver/convolver.cpp
++++ b/FFTConvolver/convolver.cpp
+@@ -28,6 +28,7 @@
+ #include "ConvolverThreadPool.h"
+ #include "FFTConvolver.h"
+ #include "Utilities.h"
++#include <cstdlib>
+ #include <pthread.h>
+ #include <sndfile.h>
+ #include <unistd.h>
