@@ -59,4 +59,13 @@ else
 VIRGLRENDERER_CONF_OPTS += -Dvideo=false
 endif
 
+# The DRM native contexts print uint64_t with %lu and %ld, which is an error
+# where long is narrower than 64 bits.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define VIRGLRENDERER_NO_WERROR_FORMAT
+	$(SED) "/'-Werror=format',/d" $(@D)/meson.build
+endef
+VIRGLRENDERER_POST_PATCH_HOOKS += VIRGLRENDERER_NO_WERROR_FORMAT
+endif
+
 $(eval $(meson-package))
