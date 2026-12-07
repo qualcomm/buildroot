@@ -24,6 +24,13 @@ ifeq ($(BR2_PACKAGE_ALSA_LIB),y)
 LIBV4L_DEPENDENCIES += alsa-lib
 endif
 
+# musl needs libexecinfo for backtrace(), which the build uses when
+# execinfo.h is present.
+ifeq ($(BR2_PACKAGE_LIBEXECINFO),y)
+LIBV4L_DEPENDENCIES += libexecinfo
+LIBV4L_LDFLAGS += -lexecinfo
+endif
+
 ifeq ($(BR2_PACKAGE_ARGP_STANDALONE),y)
 LIBV4L_DEPENDENCIES += argp-standalone $(TARGET_NLS_DEPENDENCIES)
 LIBV4L_LDFLAGS += $(TARGET_NLS_LIBS)
