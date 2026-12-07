@@ -78,5 +78,13 @@ else
 DROGON_CONF_OPTS += -DBUILD_YAML_CONFIG=OFF
 endif
 
+# -Werror trips over clang's warnings about discarded [[nodiscard]] results.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+define DROGON_NO_WERROR
+	$(SED) 's/ -Werror)/)/' $(@D)/CMakeLists.txt $(@D)/trantor/CMakeLists.txt
+endef
+DROGON_POST_PATCH_HOOKS += DROGON_NO_WERROR
+endif
+
 $(eval $(cmake-package))
 $(eval $(host-cmake-package))
