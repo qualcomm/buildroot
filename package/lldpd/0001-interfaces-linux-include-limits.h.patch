@@ -1,0 +1,19 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] interfaces-linux: include <limits.h>
+
+Upstream: not yet submitted
+
+SCHAR_MAX is used but only declared by <limits.h>, which musl does not
+pull in through the other headers.
+
+---
+--- a/src/daemon/interfaces-linux.c
++++ b/src/daemon/interfaces-linux.c
+@@ -20,6 +20,7 @@
+ #include <stdio.h>
+ #include <unistd.h>
+ #include <inttypes.h>
++#include <limits.h>
+ #include <errno.h>
+ #include <sys/ioctl.h>
+ #if defined(__clang__)
