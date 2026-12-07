@@ -1,0 +1,16 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] freedreno: include <type_traits>
+
+Upstream: not yet submitted
+
+---
+--- a/src/freedreno/common/freedreno_common.h
++++ b/src/freedreno/common/freedreno_common.h
+@@ -12,6 +12,7 @@
+ #ifdef __cplusplus
+ 
+ #include <tuple>
++#include <type_traits>
+ 
+ #define __FD_GPU_GENS A6XX, A7XX, A8XX
+ 
