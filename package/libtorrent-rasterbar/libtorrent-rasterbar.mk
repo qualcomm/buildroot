@@ -25,6 +25,13 @@ ifeq ($(BR2_TOOLCHAIN_HAS_GCC_BUG_85180),y)
 LIBTORRENT_RASTERBAR_CXXFLAGS += -O0
 endif
 
+# Several sources and bundled libraries use std::transform, std::back_inserter
+# and the like without including <algorithm> or <iterator>, which libc++ does
+# not pull in transitively.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBTORRENT_RASTERBAR_CXXFLAGS += -include algorithm -include iterator
+endif
+
 LIBTORRENT_RASTERBAR_CONF_OPTS += -DCMAKE_CXX_FLAGS="$(LIBTORRENT_RASTERBAR_CXXFLAGS)"
 
 ifeq ($(BR2_PACKAGE_OPENSSL),y)
