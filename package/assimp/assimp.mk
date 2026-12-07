@@ -40,6 +40,7 @@ endif
 
 ASSIMP_CONF_OPTS += -DASSIMP_BUILD_TESTS=OFF \
 	-DASSIMP_WARNINGS_AS_ERRORS=OFF \
+	-DASSIMP_BUILD_MINIZIP=ON \
 	-DCMAKE_CXX_FLAGS="$(TARGET_CXXFLAGS) $(ASSIMP_CXXFLAGS)"
 
 # Missing #include <iosfwd>, which libc++ does not pull in transitively.
