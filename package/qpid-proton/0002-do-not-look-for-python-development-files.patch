@@ -1,0 +1,22 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] CMakeLists: do not look for the Python development files
+
+Upstream: not yet submitted
+
+The Python bindings are not built here. With CMake 4.4, FindPython compares
+the pointer size of the build Python with the target's and rejects it as soon
+as Development is requested.
+
+---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -43,8 +43,7 @@
+   set(Python_FIND_FRAMEWORK "LAST")
+ endif ()
+ find_package(Python 3.9
+-        REQUIRED COMPONENTS Interpreter
+-        OPTIONAL_COMPONENTS Development)
++        REQUIRED COMPONENTS Interpreter)
+ 
+ include(tests/PNAddTest.cmake)
+ 
