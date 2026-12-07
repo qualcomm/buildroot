@@ -29,6 +29,10 @@ UHD_CONF_OPTS = \
 	-DENABLE_MAN_PAGES=OFF \
 	-DENABLE_TESTS=OFF
 
+# uhd finds pybind11 when it is installed, even without its Python API, and
+# pybind11 then compares the host python's pointer size with the target's.
+UHD_CONF_OPTS += -DPYBIND11_USE_CROSSCOMPILING=ON
+
 # As soon as architecture is ARM, uhd will try to use NEON.
 # But not all ARM cores have NEON support.
 # When CPU support NEON -mfpu=neon must be added to CXX_FLAGS
