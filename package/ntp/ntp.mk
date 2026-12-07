@@ -136,9 +136,12 @@ define NTP_INSTALL_INIT_SYSV
 	$(NTP_INSTALL_INIT_SYSV_SNTP)
 endef
 
-# A bundled SNMP header trips -Werror=declaration-after-statement.
+# A bundled SNMP header trips -Werror=declaration-after-statement. The configure
+# script of the sntp subdirectory does not see the cache variable that keeps
+# autoconf from selecting -std=gnu23, with which the K&R code in ntp does not
+# build, so select the language mode explicitly.
 ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
-NTP_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-error=declaration-after-statement"
+NTP_CONF_ENV += CFLAGS="$(TARGET_CFLAGS) -std=gnu17 -Wno-error=declaration-after-statement"
 endif
 
 $(eval $(autotools-package))
