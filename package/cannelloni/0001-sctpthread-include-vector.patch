@@ -1,0 +1,18 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] sctpthread: include <vector>
+
+Upstream: not yet submitted
+
+libc++ does not include <vector> transitively.
+
+---
+--- a/sctpthread.cpp
++++ b/sctpthread.cpp
+@@ -21,6 +21,7 @@
+ #include <chrono>
+ #include <cstdio>
+ #include <algorithm>
++#include <vector>
+ 
+ #include <netinet/in.h>
+ #include <string.h>
