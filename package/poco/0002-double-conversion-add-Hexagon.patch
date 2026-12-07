@@ -4,8 +4,8 @@ Subject: [PATCH] double-conversion: add Hexagon
 Upstream: not yet submitted
 
 ---
---- a/Foundation/src/utils.h	2026-12-04 16:14:11.690586638 -0600
-+++ b/Foundation/src/utils.h	2026-12-04 16:14:11.723587014 -0600
+--- a/dependencies/v8_double_conversion/src/utils.h
++++ b/dependencies/v8_double_conversion/src/utils.h
 @@ -140,6 +140,7 @@
      defined(__hppa__) || defined(__ia64__) || \
      defined(__mips__) || \
