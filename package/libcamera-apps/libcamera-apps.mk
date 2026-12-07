@@ -23,6 +23,12 @@ LIBCAMERA_APPS_CONF_OPTS = \
 	-Denable_tflite=disabled \
 	-Ddisable_rpi_features=true
 
+# The project builds with werror=true, which clang turns into failures for
+# unused private fields.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+LIBCAMERA_APPS_CONF_OPTS += -Dwerror=false
+endif
+
 ifeq ($(BR2_PACKAGE_LIBDRM),y)
 LIBCAMERA_APPS_DEPENDENCIES += libdrm
 LIBCAMERA_APPS_CONF_OPTS += -Denable_drm=enabled
