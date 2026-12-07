@@ -1,0 +1,18 @@
+From: Buildroot Hexagon <noreply@example.com>
+Subject: [PATCH] PostgreSQLResultImpl: include <cstdlib>
+
+Upstream: not yet submitted
+
+libc++ does not include <cstdlib> transitively.
+
+---
+--- a/orm_lib/src/postgresql_impl/PostgreSQLResultImpl.cc
++++ b/orm_lib/src/postgresql_impl/PostgreSQLResultImpl.cc
+@@ -14,6 +14,7 @@
+ 
+ #include "PostgreSQLResultImpl.h"
+ #include <cassert>
++#include <cstdlib>
+ #include <drogon/orm/Exception.h>
+ 
+ using namespace drogon::orm;
