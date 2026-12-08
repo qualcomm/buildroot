@@ -57,3 +57,43 @@ fi
 #
 #   hexagon-unknown-linux-musl-objcopy --change-section-lma "*+0xa0000000" \
 #       vmlinux vmlinux.minivm
+
+# rootfs.qcow2: the root filesystem as a qcow2 image with room to grow.
+#
+# The ext2 filesystem is enlarged to ${HEXAGON_QCOW2_SIZE} (default 16G) and
+# stored as qcow2, which keeps only the clusters that hold data, so the file
+# stays about as big as the contents while the guest sees the whole disk:
+#
+#   qemu-system-hexagon -M virt,hvm=on ... \
+#       -drive if=none,id=hd0,file=rootfs.qcow2,format=qcow2 \
+#       -device virtio-blk-device,drive=hd0
+#
+# More space later: "qemu-img resize rootfs.qcow2 +8G", then grow the
+# filesystem (e2fsck -f and resize2fs on a raw copy, or resize2fs from the
+# guest where e2fsprogs is installed).
+#
+# qemu-img is not a Buildroot host tool; the one on PATH is used, and without
+# one rootfs.qcow2 is not made.
+qcow2_size="${HEXAGON_QCOW2_SIZE:-16G}"
+e2fsck="${HOST_DIR}/sbin/e2fsck"
+resize2fs="${HOST_DIR}/sbin/resize2fs"
+if [[ ! -f "${IMAGES_DIR}/rootfs.ext2" ]]; then
+	:
+elif ! command -v qemu-img > /dev/null || [[ ! -x "${resize2fs}" ]]; then
+	echo "post_image.sh: no qemu-img on PATH (or no host resize2fs), not making rootfs.qcow2" >&2
+else
+	raw="${IMAGES_DIR}/rootfs.grow.ext2"
+	trap 'rm -f "${raw}"' EXIT
+	cp --sparse=always "${IMAGES_DIR}/rootfs.ext2" "${raw}"
+	truncate -s "${qcow2_size}" "${raw}"
+	# e2fsck exits with 1 when it corrected something; resize2fs wants a
+	# checked filesystem.
+	rc=0
+	"${e2fsck}" -fy "${raw}" > /dev/null || rc=$?
+	if [[ "${rc}" -gt 1 ]]; then
+		echo "post_image.sh: e2fsck failed (${rc}) on the rootfs" >&2
+		exit 1
+	fi
+	"${resize2fs}" "${raw}" > /dev/null
+	qemu-img convert -f raw -O qcow2 -c "${raw}" "${IMAGES_DIR}/rootfs.qcow2"
+fi
