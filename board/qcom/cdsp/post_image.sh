@@ -57,59 +57,18 @@ for f in "${python}" "${qtestsign}" "${mkheximg}" "${hypervisor}" "${kernel}" "$
 	fi
 done
 
-# Where to put the device tree: just after the kernel's memory, which ends at
-# its _end symbol. mkheximg's own default is based on the end of the last ELF
-# segment, which is before _end: the DTB would be inside the kernel's .bss,
-# which the kernel clears when it starts, before it reads the DTB ("Invalid
-# device tree"). Addresses: the kernel is loaded at its PHYS_OFFSET (mkheximg's
-# --linux-addr default, 0xa0000000) plus its offset in the ELF, and the page
-# size is 64KB.
-dtb_addr="$("${python}" - "${kernel}" <<'PYEOF'
-import struct
-import sys
-
-PHYS_OFFSET = 0xa0000000
-ALIGN = 0x10000
-
-with open(sys.argv[1], 'rb') as f:
-    elf = f.read()
-
-(e_phoff, e_shoff) = struct.unpack_from('<II', elf, 28)
-(e_phentsize, e_phnum, e_shentsize, e_shnum) = struct.unpack_from('<HHHH', elf, 42)
-
-# The offset between the kernel's virtual and physical addresses.
-va_to_pa = None
-for i in range(e_phnum):
-    (p_type, _, p_vaddr, p_paddr) = struct.unpack_from('<IIII', elf, e_phoff + i * e_phentsize)
-    if p_type == 1 and (va_to_pa is None or p_vaddr < va_to_pa[0]):
-        va_to_pa = (p_vaddr, p_vaddr - p_paddr)
-
-end = None
-for i in range(e_shnum):
-    (_, sh_type, _, _, sh_offset, sh_size, sh_link, _, _, sh_entsize) = \
-        struct.unpack_from('<IIIIIIIIII', elf, e_shoff + i * e_shentsize)
-    if sh_type != 2:    # SHT_SYMTAB
-        continue
-    # sh_offset of the linked string table
-    str_off = struct.unpack_from('<I', elf, e_shoff + sh_link * e_shentsize + 16)[0]
-    for off in range(sh_offset, sh_offset + sh_size, sh_entsize):
-        (st_name, st_value) = struct.unpack_from('<II', elf, off)
-        name_at = str_off + st_name
-        if elf[name_at:name_at + 5] == b'_end\0':
-            end = st_value
-
-if va_to_pa is None or end is None:
-    sys.exit('no _end symbol or no PT_LOAD in ' + sys.argv[1])
-
-end_pa = PHYS_OFFSET + end - va_to_pa[1]
-print('0x%08x' % ((end_pa + ALIGN - 1) & ~(ALIGN - 1)))
-PYEOF
-)"
+# Where to put the device tree: just after the kernel's memory (see the helper
+# for why mkheximg's own default is not good). The kernel is loaded at its
+# PHYS_OFFSET, mkheximg's --linux-addr default.
+LINUX_ADDR=0xa0000000
+dtb_addr="$("${python}" "$(dirname "$0")/../common/kernel-dtb-addr.py" \
+	"${kernel}" "${LINUX_ADDR}")"
 
 "${python}" "${mkheximg}" \
 	--output "${IMAGES_DIR}/cdsp.elf" \
 	--h2 "${hypervisor}" \
 	--linux "${kernel}" \
+	--linux-addr "${LINUX_ADDR}" \
 	--dtb "${dtb}" \
 	--dtb-addr "${dtb_addr}" \
 	--initramfs "${initramfs}"
