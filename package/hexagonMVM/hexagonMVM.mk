@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-HEXAGONMVM_VERSION = 0.6.2
+HEXAGONMVM_VERSION = 0.6.3
 HEXAGONMVM_SITE = $(call github,quic,hexagonMVM,v$(HEXAGONMVM_VERSION))
 
 HEXAGONMVM_LICENSE = BSD-3-Clause-Clear
@@ -30,8 +30,11 @@ HEXAGONMVM_DOWNLOAD_POST_PROCESS_OPTS += \
 	-a \
 	-s $(HOST_DIR)/lib/rustlib/src/rust/library/Cargo.toml
 
-# The rust-src sources are unstable-feature code (and so is minivm):
-# RUSTC_BOOTSTRAP lets the stable compiler build them.
+# The rust-src sources are unstable-feature code: RUSTC_BOOTSTRAP lets the
+# stable compiler build them with -Zbuild-std.
+#
+# build.rs assembles minivm's .S files with the clang in CLANG, for the target
+# of the build. The toolchain's clang is one for hexagon.
 #
 # libclang_rt.builtins for the bare-metal target provides the register
 # save/restore helpers of the Hexagon calling convention (see build.rs); it is
@@ -40,6 +43,7 @@ HEXAGONMVM_CARGO_ENV = \
 	__CARGO_TEST_CHANNEL_OVERRIDE_DO_NOT_USE_THIS=nightly \
 	RUSTC_BOOTSTRAP=1 \
 	CARGO_BUILD_TARGET=hexagon-unknown-none-elf \
+	CLANG="$(TARGET_CC)" \
 	CARGO_TARGET_HEXAGON_UNKNOWN_NONE_ELF_LINKER=$(notdir $(TARGET_CROSS))ld.lld \
 	HEXAGON_CLANG_RT="$$($(TARGET_CC) --target=hexagon-unknown-none-elf -print-libgcc-file-name)"
 
