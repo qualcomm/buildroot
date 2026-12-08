@@ -26,6 +26,17 @@ endif
 ifeq ($(BR2_LINUX_KERNEL),y)
 LTP_TESTSUITE_DEPENDENCIES += linux
 LTP_TESTSUITE_MAKE_ENV += $(LINUX_MAKE_FLAGS)
+# LTP builds its kernel-module test cases by recursing into the kernel tree,
+# so those sub-makes have to see the same toolchain the kernel itself was
+# built with. MAKE_ENV alone is not enough for that: with a clang toolchain
+# linux.mk passes LLVM=1, and the kernel's Makefile then assigns "CC = clang"
+# outright -- and a Makefile assignment beats an environment variable. The
+# sub-build ends up invoking a bare "clang", which is not on PATH (only the
+# <tuple>-prefixed wrappers are installed into $(HOST_DIR)/bin), and every
+# module test dies with "clang: not found" / Error 127. Passing the same
+# flags as command-line variables, which do win over Makefile assignments,
+# is what makes the kernel-side compiles use the cross toolchain.
+LTP_TESTSUITE_MAKE_OPTS += $(LINUX_MAKE_FLAGS)
 LTP_TESTSUITE_CONF_OPTS += --with-linux-dir=$(LINUX_DIR)
 else
 LTP_TESTSUITE_CONF_OPTS += --without-modules
