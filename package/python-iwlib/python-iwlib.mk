@@ -12,4 +12,9 @@ PYTHON_IWLIB_LICENSE_FILES = COPYING
 PYTHON_IWLIB_SETUP_TYPE = setuptools
 PYTHON_IWLIB_DEPENDENCIES = host-python-cffi wireless_tools
 
+# musl declares ioctl() with an int request, unlike the cffi declaration.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PYTHON_IWLIB_ENV += CFLAGS="$(TARGET_CFLAGS) -Wno-incompatible-function-pointer-types"
+endif
+
 $(eval $(python-package))
