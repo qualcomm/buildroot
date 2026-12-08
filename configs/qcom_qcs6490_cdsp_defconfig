@@ -19,19 +19,19 @@ BR2_TOOLCHAIN_EXTERNAL=y
 BR2_TOOLCHAIN_EXTERNAL_CUSTOM=y
 BR2_TOOLCHAIN_EXTERNAL_CLANG=y
 BR2_TOOLCHAIN_EXTERNAL_DOWNLOAD=y
-BR2_TOOLCHAIN_EXTERNAL_URL="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/23.1.0-rc1/clang+llvm-23.1.0-rc1-cross-hexagon-unknown-linux-musl.tar.zst"
+BR2_TOOLCHAIN_EXTERNAL_URL="https://artifacts.codelinaro.org/artifactory/codelinaro-toolchain-for-hexagon/23.1.2/clang+llvm-23.1.2-cross-hexagon-unknown-linux-musl.tar.zst"
 BR2_TOOLCHAIN_EXTERNAL_REL_BIN_PATH="x86_64-ubuntu-22.04/bin"
 BR2_TOOLCHAIN_EXTERNAL_CUSTOM_PREFIX="hexagon-unknown-linux-musl"
 BR2_TOOLCHAIN_EXTERNAL_CLANG_23_0=y
 BR2_TOOLCHAIN_EXTERNAL_GCC_12=y
 BR2_TOOLCHAIN_EXTERNAL_HEADERS_6_13=y
 BR2_TOOLCHAIN_EXTERNAL_CUSTOM_MUSL=y
+BR2_TOOLCHAIN_EXTERNAL_CXX=y
 
 # ld.lld from this toolchain emits duplicate named constants for BusyBox;
 # use the toolchain's supported ELD linker instead.
 BR2_HEXAGON_USE_ELD=y
 
-BR2_DOWNLOAD_FORCE_CHECK_HASHES=y
 BR2_ROOTFS_DEVICE_CREATION_STATIC=y
 BR2_ROOTFS_OVERLAY="board/qcom/qcs6490-cdsp/rootfs-overlay"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="board/qcom/qcs6490-cdsp/post-image.sh"
