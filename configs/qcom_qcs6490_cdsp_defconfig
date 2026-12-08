@@ -35,6 +35,13 @@ BR2_HEXAGON_USE_ELD=y
 BR2_ROOTFS_DEVICE_CREATION_STATIC=y
 BR2_ROOTFS_OVERLAY="board/qcom/qcs6490-cdsp/rootfs-overlay"
 BR2_ROOTFS_POST_IMAGE_SCRIPT="board/qcom/qcs6490-cdsp/post-image.sh"
+# cdsp.mbn: minivm, the kernel, its DTB and the initramfs combined with
+# mkheximg, and "signed" with qtestsign (the script does it). The script's
+# argument is qtestsign's MBN header version, which depends on the chipset (see
+# its README: 6 is for SM8150 and newer).
+BR2_PACKAGE_HEXAGONMVM=y
+BR2_PACKAGE_HOST_QTESTSIGN=y
+BR2_ROOTFS_POST_SCRIPT_ARGS="6"
 
 # A static BusyBox shell plus dropbear is all the initramfs needs.  Do not add
 # the large development and network package set used by the QEMU CDSP image.
