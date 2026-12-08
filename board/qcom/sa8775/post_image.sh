@@ -22,25 +22,38 @@ if [[ -n "${LINUX_DIR}" && -f "${LINUX_DIR}/vmlinux" ]]; then
 	cp -a "${LINUX_DIR}/vmlinux" "${IMAGES_DIR}/vmlinux"
 fi
 
-# minivm (images/minivm, BR2_PACKAGE_HEXAGONMVM) boots the kernel that QEMU's
-# "virt" machine is given with -kernel when it is given minivm with -bios, and
-# it finds it at the guest entry address, 0xa0000000: the machine's device
-# tree has no memory node and no hvm,guest-entry, so that is minivm's default,
-# and the kernel works out its PHYS_OFFSET from where it runs.
+# Booting images/vmlinux on QEMU's "virt" machine.
 #
-# The "virt" machine loads an ELF at its physical addresses, which are
-# relative to PHYS_OFFSET (0 for the first segment of vmlinux): without a
-# load offset the kernel would be loaded at 0 and minivm would find nothing at
-# the guest entry ("no guest image at the load address"). Make an ELF whose
-# physical addresses are the real ones.
+# The physical addresses of vmlinux are offsets from the start of the kernel's
+# RAM (0 for the first segment), and the kernel works out its PHYS_OFFSET from
+# where it runs. QEMU adds the address the guest kernel goes to, 0xa0000000,
+# when it loads the ELF, as it does for the Qualcomm DSP machines and as the
+# Hexagon VM host firmware expects, so vmlinux is booted as it is. A kernel
+# that is not an ELF, such as "objcopy -O binary vmlinux vmlinux.bin", is
+# loaded as a flat image at the same address.
 #
-#   qemu-system-hexagon -M virt -m 4G -bios minivm -kernel vmlinux.minivm \
+# minivm (images/minivm, BR2_PACKAGE_HEXAGONMVM) is the Hexagon VM host that
+# boots the kernel QEMU is given with -kernel when it is given minivm with
+# -bios. It enters the kernel at 0xa0000000, where the device tree has no
+# memory node or hvm,guest-entry to say otherwise:
+#
+#   qemu-system-hexagon -M virt -m 4G -bios minivm -kernel vmlinux \
 #       -append "console=ttyAMA0 mem=892M lpj=89124080 root=/dev/vda rw rootwait" \
 #       -drive if=none,id=hd0,file=rootfs.ext2,format=raw \
 #       -device virtio-blk-device,drive=hd0 -nographic -monitor none -serial stdio
-GUEST_ENTRY=0xa0000000
-OBJCOPY="${HOST_DIR}/bin/hexagon-unknown-linux-musl-objcopy"
-if [[ -x "${OBJCOPY}" && -f "${IMAGES_DIR}/vmlinux" ]]; then
-	"${OBJCOPY}" --change-section-lma "*+${GUEST_ENTRY}" \
-		"${IMAGES_DIR}/vmlinux" "${IMAGES_DIR}/vmlinux.minivm"
-fi
+#
+# Or QEMU can be the Hexagon VM host itself, without any firmware:
+#
+#   qemu-system-hexagon -M virt,hvm=on -smp 4 -m 4G -kernel vmlinux \
+#       -append "console=ttyAMA0 mem=892M lpj=89124080 root=/dev/vda rw rootwait" \
+#       -drive if=none,id=hd0,file=rootfs.ext2,format=raw \
+#       -device virtio-blk-device,drive=hd0 -nographic -monitor none -serial stdio
+#
+# Both need QEMU hexagon-sysemu-08-dec-2026 or later, which loads the kernel
+# as described above, has hvm=on, and takes -dtb and -initrd on "virt", each
+# replacing what the machine would have made. A QEMU from before that, such as
+# hexagon-sysemu-07-dec-2026, loads the ELF at its addresses as they are and
+# needs them shifted to 0xa0000000 first:
+#
+#   hexagon-unknown-linux-musl-objcopy --change-section-lma "*+0xa0000000" \
+#       vmlinux vmlinux.minivm
