@@ -33,6 +33,21 @@ PERF_MAKE_FLAGS = \
 	NO_SHELLCHECK=1 \
 	BUILD_BPF_SKEL=0
 
+# perf may replace CC with CLANG and otherwise bypass the external-toolchain
+# wrapper. Keep feature checks and the build on the target staging sysroot.
+ifeq ($(BR2_TOOLCHAIN_USES_CLANG),y)
+PERF_MAKE_FLAGS += \
+	CC="$(TARGET_CC)" \
+	CXX="$(TARGET_CXX)" \
+	CLANG="$(TARGET_CC)" \
+	CLANG_CROSS_FLAGS="--target=$(GNU_TARGET_NAME) --sysroot=$(STAGING_DIR)"
+endif
+
+# perf's optional Rust test workloads have no Hexagon target mapping.
+ifeq ($(BR2_hexagon),y)
+PERF_MAKE_FLAGS += NO_RUST=1
+endif
+
 # We need to pass an argument to ld for setting the emulation when
 # building for MIPS architecture, otherwise the default one will always
 # be used and the compilation for most variants will fail.
@@ -196,6 +211,11 @@ define PERF_BUILD_CMDS
 	$(TARGET_MAKE_ENV) $(MAKE1) $(PERF_MAKE_FLAGS) \
 		-C $(LINUX_DIR)/tools/perf O=$(LINUX_DIR)/tools/perf/
 endef
+
+# PE images are cross-architecture parser fixtures, not target executables.
+LINUX_TOOLS_BIN_ARCH_EXCLUDE += \
+	/usr/libexec/perf-core/tests/pe-file.exe \
+	/usr/libexec/perf-core/tests/pe-file.exe.debug
 
 # After installation, we remove the Perl and Python scripts from the
 # target unless BR2_PACKAGE_LINUX_TOOLS_PERF_SCRIPTS is enabled
