@@ -31,6 +31,8 @@ PERF_MAKE_FLAGS = \
 	NO_LIBBIONIC=1 \
 	NO_RUST=1 \
 	NO_SHELLCHECK=1 \
+	NO_MYPY=1 \
+	NO_PYLINT=1 \
 	BUILD_BPF_SKEL=0
 
 # perf may replace CC with CLANG and otherwise bypass the external-toolchain
