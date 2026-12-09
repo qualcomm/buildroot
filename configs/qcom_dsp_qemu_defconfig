@@ -72,6 +72,18 @@ BR2_PACKAGE_CLANG=y
 BR2_PACKAGE_CLANG_TARGET_COMPILER=y
 BR2_PACKAGE_LLD=y
 BR2_PACKAGE_HEXAGON_TARGET_DEVEL=y
+# Developer tools for the target: git, make and cmake to drive builds, pkgconf for
+# dependency lookup, and e2fsprogs for resize2fs, which grows the root
+# filesystem in the guest after "qemu-img resize rootfs.qcow2" (see
+# board/qcom/sa8775/post_image.sh).
+BR2_PACKAGE_GIT=y
+BR2_PACKAGE_MAKE=y
+BR2_PACKAGE_CMAKE=y
+BR2_PACKAGE_CMAKE_TARGET_CMAKE=y
+BR2_PACKAGE_CMAKE_CTEST=y
+BR2_PACKAGE_PKGCONF=y
+BR2_PACKAGE_E2FSPROGS=y
+BR2_PACKAGE_E2FSPROGS_RESIZE2FS=y
 # musl's own conformance/regression test suite, cross-built and installed
 # to /usr/lib/libc-test/ for the user to run on-target. See
 # package/libc-test/Config.in.
@@ -86,7 +98,7 @@ BR2_TARGET_ROOTFS_TAR_GZIP=y
 # headroom for changes that persist across reboots.
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_2r1=y
-BR2_TARGET_ROOTFS_EXT2_SIZE="1G"
+BR2_TARGET_ROOTFS_EXT2_SIZE="2G"
 # Also emit a gzip-compressed copy (rootfs.ext2.gz) alongside the
 # uncompressed image, for smaller distribution/storage.
 BR2_TARGET_ROOTFS_EXT2_GZIP=y
