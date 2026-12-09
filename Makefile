@@ -428,6 +428,7 @@ unexport DEVICE_TREE
 unexport GCC_COLORS
 unexport GREP_OPTIONS
 unexport LD
+unexport LIBCLANG_PATH
 unexport MACHINE
 unexport O
 unexport OS
