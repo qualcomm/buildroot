@@ -111,7 +111,13 @@ endif
 # pointers on 32-bit targets (e.g. hexagon: sizeof(void*)==8 vs 4), failing the
 # LLVM/libc++ header parse. bindgen appends BINDGEN_EXTRA_CLANG_ARGS to its
 # libclang invocation, so pass the real target, CPU and enum ABI there.
+#
+# bindgen honors LIBCLANG_PATH from the environment, which Buildroot does not
+# clear, so a libclang the user exported for other purposes (e.g. an older
+# distro one) is used instead of host-clang's. That fails with "error: unknown
+# target CPU 'hexagonv73'" when it predates LLVM 16. Always use host-clang's.
 MESA3D_NINJA_ENV += \
+	LIBCLANG_PATH="$(HOST_DIR)/lib" \
 	BINDGEN_EXTRA_CLANG_ARGS="--target=$(RUSTC_TARGET_NAME) -mcpu=$(GCC_TARGET_CPU) $(MESA3D_BINDGEN_ENUM_ARG)"
 
 else
