@@ -45,3 +45,12 @@ CONFIG_INET=y
 CONFIG_PACKET=y
 CONFIG_NETDEVICES=y
 CONFIG_VIRTIO_NET=y
+
+# virtio-9p, to share a host directory with the guest:
+#   -fsdev local,id=fs0,path=DIR,security_model=none
+#   -device virtio-9p-device,fsdev=fs0,mount_tag=hostshare
+# and in the guest:
+#   mount -t 9p -o trans=virtio,version=9p2000.L hostshare /mnt
+CONFIG_NET_9P=y
+CONFIG_NET_9P_VIRTIO=y
+CONFIG_9P_FS=y
