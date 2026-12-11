@@ -1,0 +1,30 @@
+################################################################################
+#
+# hexagon-selftests
+#
+################################################################################
+
+LINUX_TOOLS += hexagon-selftests
+
+# Only tools/testing/selftests/hexagon: unlike the whole of the selftests, these
+# need no library, so they can also be linked statically.
+HEXAGON_SELFTESTS_MAKE_FLAGS = \
+	$(LINUX_MAKE_FLAGS) \
+	KHDR_DIR=$(LINUX_DIR)/usr/include \
+	KHDR_INCLUDES="-isystem $(LINUX_DIR)/usr/include" \
+	TARGETS=hexagon \
+	FORCE_TARGETS=1 \
+	USERLDFLAGS="$(TARGET_LDFLAGS)"
+
+define HEXAGON_SELFTESTS_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE1) -C $(LINUX_DIR) $(HEXAGON_SELFTESTS_MAKE_FLAGS) \
+		headers_install
+	$(TARGET_MAKE_ENV) $(MAKE1) -C $(LINUX_DIR)/tools/testing/selftests \
+		$(HEXAGON_SELFTESTS_MAKE_FLAGS) O=$(LINUX_DIR)/tools/testing/selftests
+endef
+
+define HEXAGON_SELFTESTS_INSTALL_TARGET_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE1) -C $(LINUX_DIR)/tools/testing/selftests \
+		$(HEXAGON_SELFTESTS_MAKE_FLAGS) O=$(LINUX_DIR)/tools/testing/selftests \
+		INSTALL_PATH=$(TARGET_DIR)/usr/lib/kselftests install
+endef

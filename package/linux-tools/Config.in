@@ -184,6 +184,19 @@ comment "selftests needs BR2_PACKAGE_BUSYBOX_SHOW_OTHERS and a toolchain w/ dyna
 	depends on !BR2_PACKAGE_BUSYBOX_SHOW_OTHERS || \
 		BR2_STATIC_LIBS || !BR2_TOOLCHAIN_HEADERS_AT_LEAST_3_14
 
+config BR2_PACKAGE_LINUX_TOOLS_HEXAGON_SELFTESTS
+	bool "hexagon selftests"
+	depends on BR2_hexagon
+	depends on !BR2_PACKAGE_LINUX_TOOLS_SELFTESTS # includes these
+	select BR2_PACKAGE_LINUX_TOOLS
+	help
+	  Build and install (to /usr/lib/kselftests) only the Hexagon
+	  kernel selftests, tools/testing/selftests/hexagon. Unlike
+	  "selftests", this also works with static libraries only.
+
+	  The kernel needs the options listed in
+	  tools/testing/selftests/hexagon/config.
+
 config BR2_PACKAGE_LINUX_TOOLS_USBTOOLS
 	bool "USB test programs"
 	select BR2_PACKAGE_LINUX_TOOLS
